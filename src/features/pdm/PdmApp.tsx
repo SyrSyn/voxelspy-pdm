@@ -224,10 +224,15 @@ export function PdmApp() {
 				unitOverride
 					? { "x-source-unit": sourceUnit }
 					: {}),
-				...(["stl", "obj", "step"].includes(
-					modelFormat(selectedFile.file.name),
-				) && axisOverride
+				...(["stl", "obj"].includes(modelFormat(selectedFile.file.name)) &&
+				axisOverride
 					? { "x-source-axis": sourceAxis }
+					: {}),
+				...(modelFormat(selectedFile.file.name) === "step"
+					? {
+							"x-source-axis": sourceAxis,
+							"x-source-axis-origin": axisOverride ? "user" : "declared",
+						}
 					: {}),
 			},
 			body: selectedFile.file,
