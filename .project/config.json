@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "VoxelSpy PDM",
+    "summary": "Private model revision and review workspaces with explicit uploads and browser-local analysis."
+  },
+  "documents": {
+    "project": "PROJECT.md",
+    "spec": "SPEC.md",
+    "design": "DESIGN.md"
+  },
+  "capabilities": {
+    "selected": [
+      "jobs",
+      "object-storage",
+      "email",
+      "audit-log",
+      "organizations",
+      "authorization",
+      "file-ui",
+      "data-table",
+      "ops-admin"
+    ],
+    "deferred": [
+      "api-platform",
+      "observability",
+      "search",
+      "realtime",
+      "notifications",
+      "import-export",
+      "command-system",
+      "markdown-code",
+      "charts-visualization",
+      "rich-text",
+      "internationalization",
+      "feature-flags"
+    ],
+    "excluded": [
+      "webhooks",
+      "ai",
+      "cache-coordination",
+      "invoice-ninja",
+      "stripe",
+      "medusa",
+      "flow-canvas",
+      "pwa-offline"
+    ]
+  },
+  "appearance": {
+    "colorMode": {
+      "supported": [
+        "light",
+        "dark"
+      ],
+      "default": "system",
+      "userSelectable": true
+    },
+    "theme": {
+      "source": "custom",
+      "name": "voxelspy-technical",
+      "reference": ".project/theme.json",
+      "file": ".project/theme.json"
+    },
+    "fonts": "system-fallback"
+  },
+  "skills": {
+    "manifest": ".project/skills.json"
+  }
+}

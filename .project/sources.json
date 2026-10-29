@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "approved-project",
+      "type": "repository-file",
+      "title": "Approved local team review scope",
+      "path": "PROJECT.md"
+    },
+    {
+      "id": "approved-behavior",
+      "type": "repository-file",
+      "title": "Private revision workflows",
+      "path": "SPEC.md"
+    },
+    {
+      "id": "approved-design",
+      "type": "design-document",
+      "title": "Technical theme and accessibility",
+      "path": "DESIGN.md"
+    },
+    {
+      "id": "starter",
+      "type": "public-url",
+      "title": "TanStack starter foundation",
+      "url": "https://github.com/formless63/demo-starter-tanstack"
+    }
+  ]
+}

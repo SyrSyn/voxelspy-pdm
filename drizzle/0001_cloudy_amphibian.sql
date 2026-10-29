@@ -1,0 +1,1 @@
+ALTER TABLE "pdm_revision" ADD COLUMN "warnings" jsonb DEFAULT '[]'::jsonb NOT NULL;

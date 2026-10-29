@@ -1,0 +1,50 @@
+export declare class UnsupportedInputError extends Error {
+    constructor(message: string);
+}
+/**
+ * Thrown for a 3MF (OPC/ZIP) container that is structurally dangerous or
+ * deliberately excluded for security reasons -- distinct from a merely
+ * malformed container (`TypeError`, mapped to `invalid-input`) or a
+ * resource-limit violation (`RangeError`, mapped to `resource-limit`).
+ * Maps to the `"unsafe-archive"` `ImportFailureCode` (`@voxelspy/contracts`).
+ * Covers: encrypted entries, unsupported compression methods, ZIP64
+ * sentinels, streamed (data-descriptor) entries, multi-disk archives, path
+ * traversal or otherwise unsafe entry names, duplicate entry names,
+ * overlapping byte ranges, disagreement between an entry's local and
+ * central-directory headers, and trailing bytes after the declared archive
+ * end -- every one of these is a container-shape attack surface, not an
+ * ordinary data error.
+ */
+export declare class UnsafeArchiveError extends Error {
+    constructor(message: string);
+}
+/**
+ * Thrown by `exportModel` for an unrecognized or unsupported
+ * `ExportOptions.targetFormat`. Distinct from `ExportInputError` so a caller
+ * (e.g. a format picker in a UI) can distinguish "you asked for a target
+ * this package does not know how to write" from any other invalid input.
+ */
+export declare class ExportUnsupportedTargetError extends Error {
+    constructor(message: string);
+}
+/**
+ * Thrown by `exportModel` for an invalid model (fails
+ * `normalizedModelSchema`), an invalid `targetUnit`/`targetAxis`, or
+ * geometry that leaves nothing to write (e.g. every mesh referenced by an
+ * instance has zero triangles). A caller programming error or a malformed
+ * model, not a data-driven resource limit -- mirrors
+ * `packages/analysis/src/simplify.ts`'s `SimplifyInputError`.
+ */
+export declare class ExportInputError extends Error {
+    constructor(message: string);
+}
+/**
+ * Thrown by `exportModel` when the flattened output (summed across every
+ * placement instance, before any output bytes are allocated) would exceed
+ * `EXPORTER_SAFETY_LIMITS`. Mirrors
+ * `packages/analysis/src/simplify.ts`'s `SimplifyResourceLimitError`.
+ */
+export declare class ExportResourceLimitError extends Error {
+    constructor(message: string);
+}
+//# sourceMappingURL=errors.d.ts.map

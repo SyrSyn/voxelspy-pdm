@@ -1,0 +1,27 @@
+node_modules
+.DS_Store
+dist
+# These pinned runtime distributions are required by the file dependencies.
+!/vendor/contracts/dist/
+!/vendor/importers/dist/
+!/vendor/analysis/dist/
+.vscode/
+dist-ssr
+*.local
+.env
+.nitro
+.tanstack
+.wrangler
+.output
+.vinxi
+__unconfig*
+todos.json
+
+.runtime.env
+compose.override.yaml
+data/
+private/
+test-results/
+playwright-report/
+*.tar
+*.dump

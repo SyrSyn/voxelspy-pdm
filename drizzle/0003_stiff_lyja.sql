@@ -1,0 +1,1 @@
+ALTER TABLE "pdm_project" ADD COLUMN "version" integer DEFAULT 1 NOT NULL;

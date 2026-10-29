@@ -1,0 +1,41 @@
+# VoxelSpy PDM
+
+A local review prototype built from the TanStack starter with nine selected capabilities: jobs, object storage, email, audit log, organizations, authorization, file UI, data table and operator administration. Workspace roles are Owner, Editor and Viewer. Projects retain immutable source revisions, exact revision-pair evidence, comments and audit history. Owners can archive and restore projects without removing retained history.
+
+Uploading is deliberate and private to the installation. The server computes the source digest and imports the declared source frame before accepting a revision. STL/OBJ default to explicitly declared millimeters and Z-up; controls allow a user override. Embedded glTF/GLB/3MF frames remain embedded. Supported formats are STL, OBJ, self-contained glTF/GLB and a bounded 3MF subset. STEP is unavailable in this historical engine snapshot; see `vendor/PROVENANCE.md`.
+
+Comparison explicitly downloads the selected private sources into a browser worker. It uses approximate surface sampling with no automatic alignment, repair or certification. Stored reports carry server-owned client-submitted/unverified computation disclosures and bind exact source digests, provenance and warnings. Reports contain analysis evidence, not raw geometry. This is a local prototype, not a qualified manufacturing, compliance or production service.
+
+## Development and checks
+
+Use Bun 1.4.3 and Node 24. Copy example configuration to private environment files outside version control.
+
+```sh
+bun install --frozen-lockfile
+bun run check
+bun run dev
+```
+
+`check` validates the portable project/profile, generated theme, selected capabilities, dependency audit, lint, strict TypeScript, 24 unit tests and production build. Browser tests require an explicitly marked disposable fixture installation, captured SMTP and operator credentials; they refuse to mutate an unmarked target. The quota journey requires `PDM_PROJECT_REVISION_LIMIT=2` on that isolated fixture server; restore the normal allowance after qualification. Test credentials and operator access belong outside the checkout. Native selected-capability checks are documented in their retained skills and evaluation files. Never point a mutating suite at retained real data.
+
+## Local installation
+
+`compose.yaml` is the example. Copy it to a distinct running stack directory and set its build context to this checkout. The deployment `.env` supplies image, ports and infrastructure/migration credentials; `.runtime.env` supplies only app/worker credentials. Keep both private (0600) and the stack private directory 0700. Generate independent random values, never use the example placeholders.
+
+Run explicit additive application and job migrations using the one-shot `migrate` and `jobs-migrate` services before app startup. Provision a separate non-owner `voxelspy_pdm_app` database role, grant only runtime table/sequence access, revoke schema creation and UPDATE/DELETE on immutable domain histories and audit events. Migration credentials must never enter the app environment. Bootstrap the private object bucket deliberately using the storage helper. The worker runs only registered local jobs.
+
+The five-service local topology publishes loopback app 3060, capture inbox 3061, private S3 API 3062, capture SMTP 3063 and PostgreSQL 55440. No public route is configured. Magic-link email is captured locally; inbox access grants login authority and must remain private. HTTPS hosting, external identity, mail delivery and public routing require separate qualification.
+
+Source limits are 32 MiB per revision, 500,000 imported triangles, at most 1,000 revisions and 1 GiB retained source bytes per project. Operators may lower source quotas. Retained review evidence is separately bounded to 1,000 records/64 MiB per project and comments to 5,000/8 MiB. Reports accept at most 2 MiB per submission. History is immutable and no deletion/reset workflow is provided. Pending cleanup receipts require operator reconciliation; inspect the private reconciliation directory after storage/transaction faults.
+
+## Backup and isolated restore
+
+```sh
+bun scripts/pdm-backup.ts create STACK PRIVATE_BUNDLE
+bun scripts/pdm-backup.ts verify PRIVATE_BUNDLE
+bun scripts/pdm-backup.ts restore PRIVATE_BUNDLE NEW_RESTORE_STACK APP_PORT DB_PORT STORAGE_PORT INBOX_PORT SMTP_PORT
+```
+
+The operator supports only the validated isolated local PostgreSQL/private S3/captured SMTP topology. It stops the marked app/worker, dumps PostgreSQL, stops and archives only that stack's storage, records checksums and resumes each previously running service independently. Bundles include secrets and source bytes and are created exclusively with mode 0600. Retain them privately with an appropriate external backup policy. The exact application image is tagged and retained locally; image bytes are not included in the bundle, so this is a same-host/same-version recovery tool, not a portable off-host image backup.
+
+Restore requires a new named `voxelspy-pdm-restore-*` directory and fresh owned resources. It validates all payload hashes and archive members before creating the target, rewrites database/storage/SMTP endpoints to target-local services, preserves immutable source/report history, and leaves the target worker stopped. Verify full table fingerprints, source/report download digests, authorization and resource isolation before accepting recovery. Do not use restore to overwrite an existing installation. Automatic failover, remote backups, active-job recovery and physical-device acceptance remain outside this prototype's qualification.

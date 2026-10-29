@@ -1,0 +1,9 @@
+# Behavior
+
+Owners create private workspaces and invite Editors or Viewers. Native organization roles map Owner=owner, Editor=admin, Viewer=member; only Owners manage membership in this application. Active workspace selection never authorizes access. Editors create projects/revisions and attach review evidence; Viewers read and deliberately download. Every operation rechecks current membership and includes the workspace/project predicate.
+
+Models accept the toolkit supported STL, OBJ, GLTF, GLB and 3MF subsets, at most32MiB and500000triangles. Uploads identify their workspace/project destination, source name, size and computed digest before explicit creation. The server computes its own digest and safe opaque object key, validates bytes through the importer, and creates immutable revision records with optional same-project parent. No model code executes. Storage objects are private; direct downloads reauthorize each request. Anonymous and machine requests without human sessions deny.
+
+Review reports are version1 JSON evidence bound to two exact immutable revisions, with a digest, author and append-only comments/audit. Corrections create new artifacts/events, never replace history. Projects archive reversibly without deleting revisions or reviews. Local comparison deliberately downloads authorized revision bytes and executes the existing toolkit's framework-independent engines in a browser worker.
+
+Sign-in uses captured magic links only; SMTP is private Mailpit without external relay. OAuth/OIDC remain unconfigured. Loopback-only review runtime uses distinct PostgreSQL, worker, application, object storage and Mailpit services. Migrations run explicitly before startup. Backup freezes application/worker writes, captures database and private objects together, hashes the bundle and verifies restoration into a separate target before reporting success.

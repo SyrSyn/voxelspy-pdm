@@ -1,0 +1,16 @@
+node_modules
+.git
+.env
+.env.*
+.output
+.tanstack
+.nitro
+capabilities
+.agents
+.project
+private
+playwright-report
+test-results
+
+.runtime.env
+data

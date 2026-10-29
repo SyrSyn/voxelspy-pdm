@@ -1,0 +1,87 @@
+name: voxelspy-pdm
+x-runtime: &runtime
+  image: ${APP_IMAGE:-voxelspy-pdm:local}
+  build:
+    context: .
+    dockerfile: Dockerfile
+  env_file: .runtime.env
+  networks: [default]
+services:
+  app:
+    <<: *runtime
+    container_name: voxelspy-pdm
+    restart: unless-stopped
+    ports: ["127.0.0.1:${APP_PORT:-3060}:3000"]
+    volumes: ["./private/reconciliation:/app/private/reconciliation"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *runtime
+    container_name: voxelspy-pdm-worker
+    restart: unless-stopped
+    command: ["node", ".output/jobs-worker.mjs"]
+    depends_on:
+      postgres: { condition: service_healthy }
+  migrate:
+    <<: *runtime
+    container_name: voxelspy-pdm-migrate
+    restart: "no"
+    profiles: [tools]
+    environment:
+      DATABASE_URL: ${MIGRATION_DATABASE_URL}
+    command: ["node", ".output/migrate.mjs"]
+  jobs-migrate:
+    <<: *runtime
+    container_name: voxelspy-pdm-jobs-migrate
+    restart: "no"
+    profiles: [tools]
+    environment:
+      DATABASE_URL: ${MIGRATION_DATABASE_URL}
+    command: ["node", ".output/jobs-migrate.mjs"]
+  postgres:
+    image: postgres:18.6-trixie@sha256:74935e72241653ca55e0414067e6d8763aceb8a810eb51b452253ec3dcfc4336
+    container_name: voxelspy-pdm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: voxelspy_pdm
+      POSTGRES_USER: voxelspy_pdm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports: ["127.0.0.1:${POSTGRES_PORT:-55440}:5432"]
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voxelspy_pdm -d voxelspy_pdm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  storage:
+    image: rustfs/rustfs:1.0.0@sha256:8cc9801755448b71a786705ce76692c77e14936cccd87cf2fc31842e58f4d1ff
+    container_name: voxelspy-pdm-storage
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY_ID}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_ACCESS_KEY}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+    ports: ["127.0.0.1:${STORAGE_PORT:-3062}:9000"]
+    volumes: ["objects:/data", "storage-logs:/logs"]
+  mailpit:
+    image: axllent/mailpit:v1.31.3@sha256:ed9b00c609e77e99c79b93f1178255ebc271868920f2c69a8d166bd5634ed10d
+    container_name: voxelspy-pdm-mailpit
+    restart: unless-stopped
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 5000
+    ports: ["127.0.0.1:${MAILPIT_PORT:-3061}:8025", "127.0.0.1:${SMTP_HOST_PORT:-3063}:1025"]
+    volumes: ["mailpit:/data"]
+volumes:
+  postgres: { name: voxelspy-pdm-postgres }
+  objects: { name: voxelspy-pdm-objects }
+  storage-logs: { name: voxelspy-pdm-storage-logs }
+  mailpit: { name: voxelspy-pdm-mailpit }
+networks:
+  default: { name: voxelspy-pdm }
