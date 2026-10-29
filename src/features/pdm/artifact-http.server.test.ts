@@ -254,4 +254,59 @@ describe("artifact transaction, authority and storage fences", () => {
 		if (!response) throw new Error("Missing download response");
 		expect(new Uint8Array(await response.arrayBuffer())).toEqual(body);
 	});
+	it("refuses revocation while a verified artifact stream is awaiting bytes", async () => {
+		const row = {
+			id: id2,
+			projectId: id,
+			objectKey: "private/key",
+			name: "report.html",
+			sizeBytes: body.length,
+			digest,
+		};
+		mocks.queue.push([row]);
+		let revoked = false,
+			calls = 0;
+		const ctx = context({
+			project: vi.fn(async () => {
+				calls++;
+				if (revoked) fail(403, "Revoked while reading");
+				return { id, workspaceId: "workspace", archivedAt: null };
+			}) as unknown as Context["project"],
+		});
+		let controller: ReadableStreamDefaultController<Uint8Array> | undefined;
+		let signalStarted: () => void = () => {};
+		const started = new Promise<void>((resolve) => {
+			signalStarted = resolve;
+		});
+		mocks.get.mockImplementation(async () => ({
+			contentLength: body.length,
+			body: {
+				transformToWebStream: () =>
+					new ReadableStream({
+						start(value) {
+							controller = value;
+							signalStarted();
+						},
+					}),
+			},
+		}));
+		const request = new Request(
+			`http://localhost/api/pdm/artifacts/${id2}/download`,
+		);
+		const pending = handleArtifactRoute(
+			request,
+			"actor",
+			`/artifacts/${id2}/download`,
+			new URL(request.url),
+			ctx,
+		);
+		await started;
+		expect(calls).toBe(1);
+		revoked = true;
+		if (!controller) throw new Error("Stream did not start");
+		controller.enqueue(body);
+		controller.close();
+		await expect(pending).rejects.toMatchObject({ status: 403 });
+		expect(calls).toBe(2);
+	});
 });

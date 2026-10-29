@@ -767,6 +767,10 @@ export async function handlePdm(request: Request): Promise<Response> {
 			);
 			if (bytes.byteLength !== row.sizeBytes || digestOf(bytes) !== row.digest)
 				fail(503, "Stored revision integrity check failed.");
+			// Never retain authorization across an awaited provider read.
+			await db.transaction((tx) =>
+				project(tx, userId, row.projectId, "revision.read"),
+			);
 			return new Response(new Uint8Array(bytes), {
 				headers: {
 					"content-type": "application/octet-stream",

@@ -265,6 +265,10 @@ export async function handleArtifactRoute(
 		);
 		if (bytes.byteLength !== row.sizeBytes || digestOf(bytes) !== row.digest)
 			ctx.fail(503, "Stored artifact integrity check failed.");
+		// Storage can outlive membership: authorize again after the bounded network read.
+		await db.transaction((tx) =>
+			ctx.project(tx, userId, row.projectId, "artifact.read"),
+		);
 		return new Response(new Uint8Array(bytes), {
 			headers: {
 				"content-type": "application/octet-stream",
