@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+	type ContractWarning,
 	type GeometryProvenance,
 	importRequestSchema,
 } from "@voxelspy/contracts";
@@ -18,6 +19,7 @@ export interface ArtifactSource {
 	digest: string;
 	sizeBytes: number;
 	provenance: GeometryProvenance;
+	warnings?: readonly ContractWarning[];
 }
 export const ARTIFACT_LIMITATIONS = [
 	"Client-submitted tool output; computation and attachment content are unverified. Exact source record bindings and retained byte digests were checked by the service.",
@@ -162,11 +164,22 @@ export async function validateArtifactBytes(
 	}
 	return {
 		...input.metadata,
+		...(/^[a-f0-9]{40}$/u.test(process.env.PDM_TOOLKIT_COMMIT ?? "")
+			? {
+					toolkitCommit: process.env.PDM_TOOLKIT_COMMIT,
+					toolkitCommitMeaning:
+						"Server-delivered toolkit build; client computation and attachment content remain unverified.",
+				}
+			: {}),
 		sourceBindings: sources.map((source) => ({
 			revisionId: source.id,
 			name: source.sourceName,
 			digest: source.digest,
 			provenance: source.provenance,
+			warningCount: source.warnings?.length ?? 0,
+			warningsDigest: createHash("sha256")
+				.update(canonicalJson(source.warnings ?? []))
+				.digest("hex"),
 		})),
 		limitations: [...ARTIFACT_LIMITATIONS],
 		...(input.kind === "converted-model"
