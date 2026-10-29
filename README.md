@@ -1,6 +1,6 @@
 # VoxelSpy PDM
 
-A local review prototype built from the TanStack starter with nine selected capabilities: jobs, object storage, email, audit log, organizations, authorization, file UI, data table and operator administration. Workspace roles are Owner, Editor and Viewer. Projects retain immutable source revisions, exact revision-pair evidence, comments and audit history. Owners can archive and restore projects without removing retained history.
+A self-hosted project workspace that integrates the same eight tools as the independent free VoxelSpy toolkit. Built from the TanStack starter with nine selected capabilities: jobs, object storage, email, audit log, organizations, authorization, file UI, data table and operator administration. Workspace roles are Owner, Editor and Viewer. Projects retain immutable source revisions, exact revision-pair evidence, comments and audit history. Owners can archive and restore projects without removing retained history.
 
 Uploading is deliberate and private to the installation. The server computes the source digest and imports the declared source frame before accepting a revision. STL/OBJ default to explicitly declared millimeters and Z-up; controls allow a user override. Embedded glTF/GLB/3MF frames remain embedded. Supported formats are STL, OBJ, STEP/STP, self-contained glTF/GLB and a bounded 3MF subset. STEP uses the separately bounded local kernel adapter with embedded unit and explicit axis provenance. See `vendor/PROVENANCE.md` for the qualified package snapshot.
 
@@ -72,3 +72,30 @@ address pools.
 Project tools open the same Compare, Inspect, Mesh Health, Measure & Section, Clearance & Fit, Printability, File Forensics and Convert components used in the free toolkit. Choose exact stored source revisions, then explicitly open a tool. The host reauthorizes and checks source bytes before loading its same-origin workbench; no model download begins merely from selecting a tool. Changing source, project, workspace or tool clears the iframe and staged artifacts.
 
 Tool download buttons keep their local behavior and stage an optional project artifact. Save artifact to project is a separate action. Saved evidence, sessions, HTML reports and converted models retain exact source bindings, authorship, byte digest and unverified-computation disclosures, plus append-only comments. HTML downloads as an attachment and is never rendered inside the host. Converted models do not become revisions automatically. A comparison session contains original model bytes; saving or sharing it saves or shares those source models as well. Reopen comparison session reauthorizes its exact stored pair and restores annotations and named views. Viewers can use local tools and permitted downloads; saving and commenting require current Editor or Owner access. Existing legacy reviews remain readable.
+
+## Observed local qualification
+
+The qualified runtime integrates toolkit source `8f79ca4` through the consumer's
+`99a62ae` pin. Later operator fixes preserve that application runtime. The full
+consumer check passes 51 unit tests, type checking, lint, dependency audit and
+production build. Ten desktop/emulated-phone journeys pass without skips or
+retries, including all eight tools, frame-aware conversion oracles, annotated
+session reopening, STEP declaration/correction and current Viewer revocation.
+A separate API matrix exercises binding tampering, replay, quotas, archived
+history, corrupt storage and permission denials.
+
+A maintained fresh restore of synthetic qualification data matches all 15
+public tables / 3,259 rows and all 1,005 revision/artifact objects, including
+sizes, SHA-256 and database bindings. Authenticated legacy history/downloads,
+unauthorized denials and actual reopening of a session with annotations and a
+named camera view pass without changing those fingerprints. A corrupt bundle
+refuses before target creation. The backup operator accepts only service
+aliases or exact owned container names and waits for PostgreSQL's final TCP
+listener before restoring. Restore workers remain absent; target data is
+retained with services stopped.
+
+The existing local installation was upgraded after those gates. Its 13 original
+table fingerprints matched before the intentional sign-in check, all 24 source
+objects retained their digests, and the two new history tables started empty.
+These observations qualify the local workflows; physical devices, public
+hosting, production acceptance and host-loss/off-host recovery remain untested.
