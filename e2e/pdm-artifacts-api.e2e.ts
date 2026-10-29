@@ -5,6 +5,7 @@ import { createSessionArchive } from "@voxelspy/session-archive";
 import { storageConfig } from "../src/integrations/storage/config.server";
 import { getStorage } from "../src/integrations/storage/storage.server";
 import { SESSION_LIMITS } from "../src/features/pdm/artifact-validation";
+import { cuboidStep } from "./fixtures/step";
 import { login, fixture, upload, post } from "./helpers";
 
 if(process.env.PDM_TEST_ALLOW_MUTATIONS!=="isolated-local-fixtures" || process.env.PDM_TEST_URL!=="http://127.0.0.1:3070") throw new Error("Artifact API qualification requires the explicit isolated loopback3070 fixture target.");
@@ -34,6 +35,15 @@ test("direct artifact API preserves exact bindings, private authority, replay, q
  for(const [index,content]of originals.entries()){const response=await upload(page.request,origin,project.id,`api-${index}.stl`,content);expect(response.status()).toBe(201);revisions.push(await response.json())}
  expect((await upload(page.request,origin,project.id,"missing-axis.step","malformed")).status()).toBe(400);
  expect((await upload(page.request,origin,project.id,"malformed.step","malformed",randomUUID(),{"x-source-axis":"right-handed-z-up"})).status()).toBe(422);
+
+ const step=cuboidStep();const declaredKey=randomUUID();
+ const declaredHeaders={"x-source-axis":"right-handed-z-up","x-source-axis-origin":"declared"};
+ const declaredStep=await upload(page.request,origin,project.id,"declared.step",step,declaredKey,declaredHeaders);expect(declaredStep.status()).toBe(201);const declaredRecord=await declaredStep.json();expect(declaredRecord.provenance.sourceResolution.axis).toBe("declared");expect(declaredRecord.provenance.sourceResolution.unit).toBe("embedded");
+ const declaredReplay=await upload(page.request,origin,project.id,"declared.step",step,declaredKey,declaredHeaders);expect(declaredReplay.status()).toBe(200);expect((await declaredReplay.json()).id).toBe(declaredRecord.id);
+ expect((await upload(page.request,origin,project.id,"declared.step",step,declaredKey,{...declaredHeaders,"x-source-axis-origin":"user"})).status()).toBe(409);
+ const userStep=await upload(page.request,origin,project.id,"user.step",step,randomUUID(),{...declaredHeaders,"x-source-axis-origin":"user"});expect(userStep.status()).toBe(201);expect((await userStep.json()).provenance.sourceResolution.axis).toBe("user");
+ expect((await upload(page.request,origin,project.id,"bad-origin.step",step,randomUUID(),{...declaredHeaders,"x-source-axis-origin":"embedded"})).status()).toBe(400);
+ expect((await upload(page.request,origin,project.id,"orphan-origin.step",step,randomUUID(),{"x-source-axis-origin":"declared"})).status()).toBe(400);
  const foreignWorkspaceResponse=await authPost("organization/create",{name:`Foreign ${suffix}`,slug:`foreign-api-${suffix}`});expect(foreignWorkspaceResponse.status()).toBe(200);
  const foreignWorkspace=await foreignWorkspaceResponse.json();const foreignProjectResponse=await post(page.request,origin,"projects",{workspaceId:foreignWorkspace.id,name:"Foreign binding fixture"});expect(foreignProjectResponse.status()).toBe(201);const foreignProject=await foreignProjectResponse.json();
  const foreignResponse=await upload(page.request,origin,foreignProject.id,"foreign.stl",fixture);expect(foreignResponse.status()).toBe(201);const foreign=await foreignResponse.json();

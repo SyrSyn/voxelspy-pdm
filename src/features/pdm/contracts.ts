@@ -29,6 +29,36 @@ export const modelFormat = (name: string) => {
 		return extension === "stp" ? "step" : extension;
 	throw new Error("Choose an STL, OBJ, glTF, GLB, 3MF or STEP model.");
 };
+/** A header declaration is caller-provided interpretation, never file-embedded metadata. */
+export function revisionSourceAxis(headers: Headers) {
+	const value = z
+		.object({
+			axis: z.enum(["right-handed-z-up", "right-handed-y-up"]).nullable(),
+			origin: z.enum(["declared", "user"]).nullable(),
+		})
+		.superRefine((value, ctx) => {
+			if (value.origin !== null && value.axis === null)
+				ctx.addIssue({
+					code: "custom",
+					message: "Source axis origin requires an explicit source axis.",
+				});
+		})
+		.parse({
+			axis: headers.get("x-source-axis"),
+			origin: headers.get("x-source-axis-origin"),
+		});
+	if (value.axis === null)
+		return { axis: null, origin: null, options: {} } as const;
+	const origin = value.origin ?? "user";
+	return {
+		axis: value.axis,
+		origin,
+		options:
+			origin === "declared"
+				? { declaredAxis: value.axis }
+				: { userAxis: value.axis },
+	};
+}
 export const sourceNameSchema = z
 	.string()
 	.trim()

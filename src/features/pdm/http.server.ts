@@ -38,6 +38,7 @@ import {
 	REVIEW_LIMITATIONS,
 	REVIEW_RETENTION,
 	reviewEvidenceSchema,
+	revisionSourceAxis,
 	sourceNameSchema,
 } from "./contracts";
 import { pdmPolicy } from "./policy.server";
@@ -541,11 +542,8 @@ export async function handlePdm(request: Request): Promise<Response> {
 						])
 						.parse(request.headers.get("x-source-unit"))
 				: null;
-			const sourceAxis = request.headers.has("x-source-axis")
-				? z
-						.enum(["right-handed-z-up", "right-handed-y-up"])
-						.parse(request.headers.get("x-source-axis"))
-				: null;
+			const axisInput = revisionSourceAxis(request.headers);
+			const sourceAxis = axisInput.axis;
 			if (format === "step" && !sourceAxis)
 				fail(400, "STEP requires an explicit source axis interpretation.");
 			const check = async (tx: Tx) => {
@@ -577,7 +575,7 @@ export async function handlePdm(request: Request): Promise<Response> {
 									: "embedded") ||
 						previous.provenance.sourceResolution.axis !==
 							(sourceAxis
-								? "user"
+								? axisInput.origin
 								: ["stl", "obj"].includes(format)
 									? "declared"
 									: "embedded") ||
@@ -662,7 +660,7 @@ export async function handlePdm(request: Request): Promise<Response> {
 								? { declaredUnit: "millimetre" }
 								: {}),
 						...(sourceAxis
-							? { userAxis: sourceAxis }
+							? axisInput.options
 							: ["stl", "obj"].includes(format)
 								? { declaredAxis: "right-handed-z-up" }
 								: {}),
