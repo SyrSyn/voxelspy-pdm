@@ -6,6 +6,8 @@ the resulting evidence alongside comments and review history.
 
 ![Project revisions and retained evidence](docs/images/suite-project.png)
 
+*Actual application screenshots using synthetic qualification models.*
+
 VoxelSpy PDM is the optional team application. The [free VoxelSpy tools](https://github.com/SyrSyn/voxelspy)
 remain an independent browser toolkit: no PDM account, server or upload is required.
 PDM embeds the same pinned tool components and analysis engines.

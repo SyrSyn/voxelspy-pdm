@@ -17,9 +17,14 @@ is `voxelspy-pdm`. Keep source and installation state separate. In a shell at th
 repository root:
 
 ```sh
+set -eu
 PDM_SOURCE_DIR="$PWD"
 PDM_STACK_DIR="$HOME/stacks/voxelspy-pdm"
 umask 077
+if [ -e "$PDM_STACK_DIR" ]; then
+  echo "Choose a new installation directory; refusing to overwrite existing state." >&2
+  exit 1
+fi
 mkdir -p "$PDM_STACK_DIR/private/reconciliation"
 cp compose.yaml "$PDM_STACK_DIR/compose.yaml"
 cp .env.example "$PDM_STACK_DIR/.env"
@@ -116,6 +121,16 @@ REVOKE UPDATE, DELETE ON pdm_revision, pdm_review, pdm_comment, audit_event,
 Reconcile these grants after future migrations add tables. Preserve immutable
 history restrictions. Do not grant the app ownership or migration authority.
 
+Give the image's non-root user access to the new reconciliation directory.
+The following one-shot command runs against this new installation directory
+only and uses the user identity shipped in the image:
+
+```sh
+docker compose run --rm --no-deps --user root \
+  --entrypoint sh app -c \
+  'chown node:node /app/private/reconciliation && chmod 700 /app/private/reconciliation'
+```
+
 Bootstrap only the new development bucket, then start the application:
 
 ```sh
@@ -131,9 +146,7 @@ docker compose exec worker node .output/jobs-doctor.mjs
 
 Wait for storage readiness and repeat bucket bootstrap if it reports a connection
 failure. The helper creates a private development bucket with loopback-origin
-CORS; do not use it as a production storage policy. If the app reports a
-reconciliation-directory permission error, grant its non-root container user
-write access to that specific directory; do not make the installation world writable.
+CORS; do not use it as a production storage policy. Do not make the installation world writable.
 
 ## Sign in and make your first review
 
