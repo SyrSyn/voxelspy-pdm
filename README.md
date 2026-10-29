@@ -27,6 +27,12 @@ static files. `bun run suite:build` prepares the workbench and builds the host.
 The Docker build performs both steps and includes the STEP runtime's licenses
 and corresponding sources. No runtime code or source download is needed.
 
+Revision API callers must provide `x-source-axis` for STEP. The optional
+`x-source-axis-origin` is `declared` for an explicit declaration or `user` for
+a correction; omitting the origin preserves the existing user-override
+interpretation. An origin without an axis is refused, and replay identity
+includes the interpretation. The browser transmits its visible STEP choice.
+
 For a deliberate toolkit update, change the lock to a reviewed commit, run
 `node scripts/toolkit.mjs vendor --source CLEAN_PINNED_CHECKOUT`, refresh the Bun
 lockfile, prepare the workbench, and repeat the full acceptance checks. Commit
