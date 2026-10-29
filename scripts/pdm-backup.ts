@@ -132,7 +132,8 @@ async function restore(bundle: string, stack: string, ports: number[]) {
     }
     compose(stack,['config','-q']); compose(stack,['up','-d','postgres']); compose(stack,['create','storage'])
     feed('docker',['cp','-',`${name}-storage:/data`],join(temporary,'objects.tar'))
-    for(let attempt=0;attempt<60;attempt++) { const result=spawnSync('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_isready','-U','voxelspy_pdm','-d','voxelspy_pdm']); if(result.status===0) break; await new Promise(resolveWait=>setTimeout(resolveWait,500)); if(attempt===59) throw new Error('Restore database did not become ready.') }
+    // The initialization-only server accepts Unix sockets before database creation, but disables TCP.
+    for(let attempt=0;attempt<60;attempt++) { const result=spawnSync('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_isready','-h','127.0.0.1','-p','5432','-U','voxelspy_pdm','-d','voxelspy_pdm']); if(result.status===0) break; await new Promise(resolveWait=>setTimeout(resolveWait,500)); if(attempt===59) throw new Error('Restore database did not become ready.') }
     feed('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_restore','-U','voxelspy_pdm','-d','voxelspy_pdm','--no-owner','--no-acl','--exit-on-error'],join(temporary,'database.dump'))
     const appPassword=decodeURIComponent(new URL(runtime.DATABASE_URL ?? '').password)
     if(!/^[a-f0-9]{48}$/u.test(appPassword)) throw new Error('The restore runtime password format is unsupported.')
