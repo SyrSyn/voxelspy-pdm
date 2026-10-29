@@ -1,3 +1,6 @@
+# Local evaluation example; complete first-install steps: docs/usage/getting-started.md
+# Copy to a private stack directory, set build.context to the source checkout,
+# and keep .env / .runtime.env private. All published ports bind to loopback.
 name: voxelspy-pdm
 x-runtime: &runtime
   image: ${APP_IMAGE:-voxelspy-pdm:local}
