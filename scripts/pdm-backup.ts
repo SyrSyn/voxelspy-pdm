@@ -4,6 +4,7 @@ import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:f
 import { openSync, closeSync, existsSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { validateBackupEndpoints } from '../src/features/pdm/backup-topology'
 
 process.umask(0o077)
 
@@ -43,8 +44,7 @@ async function validateLocalStack(stack: string, name: string) {
   for(const [volume,value] of Object.entries(config.volumes)) if(value.external || value.name !== `${name}-${volume}`) throw new Error('The marked stack has a foreign volume binding.')
   if(Object.keys(config.networks).length!==1 || config.networks.default?.external || config.networks.default?.name!==name) throw new Error('Only the isolated local stack network is supported.')
   const runtime=environment(await readFile(join(stack,'.runtime.env'),'utf8'))
-  const database=new URL(runtime.DATABASE_URL ?? '')
-  if(database.hostname!=='postgres' || database.port!=='5432' || database.pathname!=='/voxelspy_pdm' || database.username!=='voxelspy_pdm_app' || runtime.STORAGE_ENDPOINT!=='http://storage:9000' || runtime.SMTP_HOST!=='mailpit' || runtime.SMTP_PORT!=='1025' || runtime.STORAGE_REGION!=='us-east-1') throw new Error('Backup supports only the approved isolated local database, private storage and captured SMTP topology.')
+  validateBackupEndpoints(name,runtime)
 }
 async function create(stack: string, output: string) {
   const install=await marker(stack)
