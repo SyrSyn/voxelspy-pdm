@@ -11,6 +11,8 @@ capabilities
 private
 playwright-report
 test-results
+.cache
+.toolkit
 
 .runtime.env
 data

@@ -5,28 +5,28 @@ export declare const toleranceSchema: z.ZodObject<{
 }, z.core.$strict>;
 export type Tolerance = z.infer<typeof toleranceSchema>;
 export declare const methodDescriptorSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+    id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
     version: z.ZodString;
     parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
 }, z.core.$strict>;
 export type MethodDescriptor = z.infer<typeof methodDescriptorSchema>;
 export declare const modelBindingSchema: z.ZodObject<{
-    modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-    modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+    modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+    modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
 }, z.core.$strict>;
 export declare const analysisRequestSchema: z.ZodObject<{
     contractVersion: z.ZodLiteral<1>;
-    requestId: z.core.$ZodBranded<z.ZodString, "RequestId">;
+    requestId: z.core.$ZodBranded<z.ZodString, "RequestId", "out">;
     baseline: z.ZodObject<{
-        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-        modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+        modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
     }, z.core.$strict>;
     candidate: z.ZodObject<{
-        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-        modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+        modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
     }, z.core.$strict>;
     method: z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
         version: z.ZodString;
         parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
     }, z.core.$strict>;
@@ -41,27 +41,27 @@ export declare const analysisRequestSchema: z.ZodObject<{
 }, z.core.$strict>;
 export type AnalysisRequest = z.infer<typeof analysisRequestSchema>;
 export declare const preconditionEvidenceSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     passed: z.ZodLiteral<true>;
     details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
 }, z.core.$strict>;
 export declare const meshAssessmentSchema: z.ZodObject<{
-    modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+    modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
     closed: z.ZodBoolean;
     consistentlyOriented: z.ZodBoolean;
     boundaryEdgeCount: z.ZodNumber;
     nonManifoldEdgeCount: z.ZodNumber;
     degenerateTriangleCount: z.ZodNumber;
-    reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+    reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
     preconditions: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         passed: z.ZodLiteral<true>;
         details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
     }, z.core.$strict>>;
 }, z.core.$strict>;
 export type MeshAssessment = z.infer<typeof meshAssessmentSchema>;
 export declare const metricSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">;
+    id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">;
     value: z.ZodNumber;
     unit: z.ZodEnum<{
         millimetre: "millimetre";
@@ -73,7 +73,7 @@ export declare const metricSchema: z.ZodObject<{
 }, z.core.$strict>;
 export type AnalysisMetric = z.infer<typeof metricSchema>;
 export declare const changeRegionSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">;
+    id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">;
     frame: z.ZodLiteral<"comparison">;
     category: z.ZodEnum<{
         added: "added";
@@ -93,8 +93,8 @@ export declare const changeRegionSchema: z.ZodObject<{
         }>;
         triangleIndices: z.ZodArray<z.ZodNumber>;
     }, z.core.$strict>>;
-    metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">>;
-    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+    metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">>;
+    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
 }, z.core.$strict>;
 export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
     semantics: z.ZodLiteral<"approximate">;
@@ -104,12 +104,12 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
     }, z.core.$strict>;
     state: z.ZodLiteral<"complete">;
     requestedMethod: z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
         version: z.ZodString;
         parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
     }, z.core.$strict>;
     effectiveMethod: z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
         version: z.ZodString;
         parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
     }, z.core.$strict>;
@@ -122,21 +122,21 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
         angularRadians: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>;
     validation: z.ZodArray<z.ZodObject<{
-        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
         closed: z.ZodBoolean;
         consistentlyOriented: z.ZodBoolean;
         boundaryEdgeCount: z.ZodNumber;
         nonManifoldEdgeCount: z.ZodNumber;
         degenerateTriangleCount: z.ZodNumber;
-        reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+        reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         preconditions: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             passed: z.ZodLiteral<true>;
             details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
         }, z.core.$strict>>;
     }, z.core.$strict>>;
     metrics: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">;
         value: z.ZodNumber;
         unit: z.ZodEnum<{
             millimetre: "millimetre";
@@ -147,7 +147,7 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
         }>;
     }, z.core.$strict>>;
     regions: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">;
         frame: z.ZodLiteral<"comparison">;
         category: z.ZodEnum<{
             added: "added";
@@ -167,10 +167,10 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
             }>;
             triangleIndices: z.ZodArray<z.ZodNumber>;
         }, z.core.$strict>>;
-        metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">>;
-        warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+        metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">>;
+        warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
     }, z.core.$strict>>;
-    orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">>;
+    orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">>;
     adjustments: z.ZodArray<z.ZodObject<{
         field: z.ZodEnum<{
             parameters: "parameters";
@@ -181,18 +181,18 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
 }, z.core.$strict>, z.ZodObject<{
     semantics: z.ZodLiteral<"exact-within-validated-preconditions">;
     validatedDomain: z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         description: z.ZodString;
-        preconditionIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+        preconditionIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
     }, z.core.$strict>;
     state: z.ZodLiteral<"complete">;
     requestedMethod: z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
         version: z.ZodString;
         parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
     }, z.core.$strict>;
     effectiveMethod: z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
         version: z.ZodString;
         parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
     }, z.core.$strict>;
@@ -205,21 +205,21 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
         angularRadians: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>;
     validation: z.ZodArray<z.ZodObject<{
-        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
         closed: z.ZodBoolean;
         consistentlyOriented: z.ZodBoolean;
         boundaryEdgeCount: z.ZodNumber;
         nonManifoldEdgeCount: z.ZodNumber;
         degenerateTriangleCount: z.ZodNumber;
-        reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+        reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         preconditions: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             passed: z.ZodLiteral<true>;
             details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
         }, z.core.$strict>>;
     }, z.core.$strict>>;
     metrics: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">;
         value: z.ZodNumber;
         unit: z.ZodEnum<{
             millimetre: "millimetre";
@@ -230,7 +230,7 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
         }>;
     }, z.core.$strict>>;
     regions: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">;
         frame: z.ZodLiteral<"comparison">;
         category: z.ZodEnum<{
             added: "added";
@@ -250,10 +250,10 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
             }>;
             triangleIndices: z.ZodArray<z.ZodNumber>;
         }, z.core.$strict>>;
-        metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">>;
-        warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+        metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">>;
+        warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
     }, z.core.$strict>>;
-    orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">>;
+    orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">>;
     adjustments: z.ZodArray<z.ZodObject<{
         field: z.ZodEnum<{
             parameters: "parameters";
@@ -263,10 +263,10 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
     }, z.core.$strict>>;
 }, z.core.$strict>, z.ZodObject<{
     state: z.ZodLiteral<"indeterminate">;
-    code: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    code: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     reasons: z.ZodArray<z.ZodString>;
     requestedMethod: z.ZodObject<{
-        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+        id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
         version: z.ZodString;
         parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
     }, z.core.$strict>;
@@ -275,15 +275,15 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
         angularRadians: z.ZodOptional<z.ZodNumber>;
     }, z.core.$strict>;
     validation: z.ZodArray<z.ZodObject<{
-        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
         closed: z.ZodBoolean;
         consistentlyOriented: z.ZodBoolean;
         boundaryEdgeCount: z.ZodNumber;
         nonManifoldEdgeCount: z.ZodNumber;
         degenerateTriangleCount: z.ZodNumber;
-        reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+        reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         preconditions: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             passed: z.ZodLiteral<true>;
             details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
         }, z.core.$strict>>;
@@ -292,17 +292,17 @@ export declare const analysisOutcomeSchema: z.ZodUnion<readonly [z.ZodObject<{
 export type AnalysisOutcome = z.infer<typeof analysisOutcomeSchema>;
 export declare const analysisResultSchema: z.ZodObject<{
     contractVersion: z.ZodLiteral<1>;
-    requestId: z.core.$ZodBranded<z.ZodString, "RequestId">;
+    requestId: z.core.$ZodBranded<z.ZodString, "RequestId", "out">;
     baseline: z.ZodObject<{
-        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-        modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+        modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
     }, z.core.$strict>;
     candidate: z.ZodObject<{
-        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-        modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+        modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+        modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
     }, z.core.$strict>;
     warnings: z.ZodArray<z.ZodObject<{
-        code: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        code: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         severity: z.ZodEnum<{
             error: "error";
             info: "info";
@@ -320,12 +320,12 @@ export declare const analysisResultSchema: z.ZodObject<{
         }, z.core.$strict>;
         state: z.ZodLiteral<"complete">;
         requestedMethod: z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
             version: z.ZodString;
             parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
         }, z.core.$strict>;
         effectiveMethod: z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
             version: z.ZodString;
             parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
         }, z.core.$strict>;
@@ -338,21 +338,21 @@ export declare const analysisResultSchema: z.ZodObject<{
             angularRadians: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strict>;
         validation: z.ZodArray<z.ZodObject<{
-            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
             closed: z.ZodBoolean;
             consistentlyOriented: z.ZodBoolean;
             boundaryEdgeCount: z.ZodNumber;
             nonManifoldEdgeCount: z.ZodNumber;
             degenerateTriangleCount: z.ZodNumber;
-            reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             preconditions: z.ZodArray<z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 passed: z.ZodLiteral<true>;
                 details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
             }, z.core.$strict>>;
         }, z.core.$strict>>;
         metrics: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">;
             value: z.ZodNumber;
             unit: z.ZodEnum<{
                 millimetre: "millimetre";
@@ -363,7 +363,7 @@ export declare const analysisResultSchema: z.ZodObject<{
             }>;
         }, z.core.$strict>>;
         regions: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">;
             frame: z.ZodLiteral<"comparison">;
             category: z.ZodEnum<{
                 added: "added";
@@ -383,10 +383,10 @@ export declare const analysisResultSchema: z.ZodObject<{
                 }>;
                 triangleIndices: z.ZodArray<z.ZodNumber>;
             }, z.core.$strict>>;
-            metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">>;
-            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">>;
+            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         }, z.core.$strict>>;
-        orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">>;
+        orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">>;
         adjustments: z.ZodArray<z.ZodObject<{
             field: z.ZodEnum<{
                 parameters: "parameters";
@@ -397,18 +397,18 @@ export declare const analysisResultSchema: z.ZodObject<{
     }, z.core.$strict>, z.ZodObject<{
         semantics: z.ZodLiteral<"exact-within-validated-preconditions">;
         validatedDomain: z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             description: z.ZodString;
-            preconditionIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            preconditionIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         }, z.core.$strict>;
         state: z.ZodLiteral<"complete">;
         requestedMethod: z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
             version: z.ZodString;
             parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
         }, z.core.$strict>;
         effectiveMethod: z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
             version: z.ZodString;
             parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
         }, z.core.$strict>;
@@ -421,21 +421,21 @@ export declare const analysisResultSchema: z.ZodObject<{
             angularRadians: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strict>;
         validation: z.ZodArray<z.ZodObject<{
-            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
             closed: z.ZodBoolean;
             consistentlyOriented: z.ZodBoolean;
             boundaryEdgeCount: z.ZodNumber;
             nonManifoldEdgeCount: z.ZodNumber;
             degenerateTriangleCount: z.ZodNumber;
-            reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             preconditions: z.ZodArray<z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 passed: z.ZodLiteral<true>;
                 details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
             }, z.core.$strict>>;
         }, z.core.$strict>>;
         metrics: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">;
             value: z.ZodNumber;
             unit: z.ZodEnum<{
                 millimetre: "millimetre";
@@ -446,7 +446,7 @@ export declare const analysisResultSchema: z.ZodObject<{
             }>;
         }, z.core.$strict>>;
         regions: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">;
             frame: z.ZodLiteral<"comparison">;
             category: z.ZodEnum<{
                 added: "added";
@@ -466,10 +466,10 @@ export declare const analysisResultSchema: z.ZodObject<{
                 }>;
                 triangleIndices: z.ZodArray<z.ZodNumber>;
             }, z.core.$strict>>;
-            metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">>;
-            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">>;
+            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         }, z.core.$strict>>;
-        orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">>;
+        orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">>;
         adjustments: z.ZodArray<z.ZodObject<{
             field: z.ZodEnum<{
                 parameters: "parameters";
@@ -479,10 +479,10 @@ export declare const analysisResultSchema: z.ZodObject<{
         }, z.core.$strict>>;
     }, z.core.$strict>, z.ZodObject<{
         state: z.ZodLiteral<"indeterminate">;
-        code: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        code: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         reasons: z.ZodArray<z.ZodString>;
         requestedMethod: z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
             version: z.ZodString;
             parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
         }, z.core.$strict>;
@@ -491,15 +491,15 @@ export declare const analysisResultSchema: z.ZodObject<{
             angularRadians: z.ZodOptional<z.ZodNumber>;
         }, z.core.$strict>;
         validation: z.ZodArray<z.ZodObject<{
-            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
             closed: z.ZodBoolean;
             consistentlyOriented: z.ZodBoolean;
             boundaryEdgeCount: z.ZodNumber;
             nonManifoldEdgeCount: z.ZodNumber;
             degenerateTriangleCount: z.ZodNumber;
-            reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             preconditions: z.ZodArray<z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 passed: z.ZodLiteral<true>;
                 details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
             }, z.core.$strict>>;
@@ -510,17 +510,17 @@ export type AnalysisResult = z.infer<typeof analysisResultSchema>;
 export declare const analysisExchangeSchema: z.ZodObject<{
     request: z.ZodObject<{
         contractVersion: z.ZodLiteral<1>;
-        requestId: z.core.$ZodBranded<z.ZodString, "RequestId">;
+        requestId: z.core.$ZodBranded<z.ZodString, "RequestId", "out">;
         baseline: z.ZodObject<{
-            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-            modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+            modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
         }, z.core.$strict>;
         candidate: z.ZodObject<{
-            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-            modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+            modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
         }, z.core.$strict>;
         method: z.ZodObject<{
-            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+            id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
             version: z.ZodString;
             parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
         }, z.core.$strict>;
@@ -535,17 +535,17 @@ export declare const analysisExchangeSchema: z.ZodObject<{
     }, z.core.$strict>;
     result: z.ZodObject<{
         contractVersion: z.ZodLiteral<1>;
-        requestId: z.core.$ZodBranded<z.ZodString, "RequestId">;
+        requestId: z.core.$ZodBranded<z.ZodString, "RequestId", "out">;
         baseline: z.ZodObject<{
-            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-            modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+            modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
         }, z.core.$strict>;
         candidate: z.ZodObject<{
-            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-            modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform">;
+            modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+            modelToComparison: z.core.$ZodBranded<z.ZodTuple<[z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber, z.ZodNumber], null>, "RigidTransform", "out">;
         }, z.core.$strict>;
         warnings: z.ZodArray<z.ZodObject<{
-            code: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            code: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             severity: z.ZodEnum<{
                 error: "error";
                 info: "info";
@@ -563,12 +563,12 @@ export declare const analysisExchangeSchema: z.ZodObject<{
             }, z.core.$strict>;
             state: z.ZodLiteral<"complete">;
             requestedMethod: z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
                 version: z.ZodString;
                 parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
             }, z.core.$strict>;
             effectiveMethod: z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
                 version: z.ZodString;
                 parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
             }, z.core.$strict>;
@@ -581,21 +581,21 @@ export declare const analysisExchangeSchema: z.ZodObject<{
                 angularRadians: z.ZodOptional<z.ZodNumber>;
             }, z.core.$strict>;
             validation: z.ZodArray<z.ZodObject<{
-                modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+                modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
                 closed: z.ZodBoolean;
                 consistentlyOriented: z.ZodBoolean;
                 boundaryEdgeCount: z.ZodNumber;
                 nonManifoldEdgeCount: z.ZodNumber;
                 degenerateTriangleCount: z.ZodNumber;
-                reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
                 preconditions: z.ZodArray<z.ZodObject<{
-                    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                     passed: z.ZodLiteral<true>;
                     details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
                 }, z.core.$strict>>;
             }, z.core.$strict>>;
             metrics: z.ZodArray<z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">;
                 value: z.ZodNumber;
                 unit: z.ZodEnum<{
                     millimetre: "millimetre";
@@ -606,7 +606,7 @@ export declare const analysisExchangeSchema: z.ZodObject<{
                 }>;
             }, z.core.$strict>>;
             regions: z.ZodArray<z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">;
                 frame: z.ZodLiteral<"comparison">;
                 category: z.ZodEnum<{
                     added: "added";
@@ -626,10 +626,10 @@ export declare const analysisExchangeSchema: z.ZodObject<{
                     }>;
                     triangleIndices: z.ZodArray<z.ZodNumber>;
                 }, z.core.$strict>>;
-                metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">>;
-                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">>;
+                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             }, z.core.$strict>>;
-            orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">>;
+            orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">>;
             adjustments: z.ZodArray<z.ZodObject<{
                 field: z.ZodEnum<{
                     parameters: "parameters";
@@ -640,18 +640,18 @@ export declare const analysisExchangeSchema: z.ZodObject<{
         }, z.core.$strict>, z.ZodObject<{
             semantics: z.ZodLiteral<"exact-within-validated-preconditions">;
             validatedDomain: z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 description: z.ZodString;
-                preconditionIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                preconditionIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             }, z.core.$strict>;
             state: z.ZodLiteral<"complete">;
             requestedMethod: z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
                 version: z.ZodString;
                 parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
             }, z.core.$strict>;
             effectiveMethod: z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
                 version: z.ZodString;
                 parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
             }, z.core.$strict>;
@@ -664,21 +664,21 @@ export declare const analysisExchangeSchema: z.ZodObject<{
                 angularRadians: z.ZodOptional<z.ZodNumber>;
             }, z.core.$strict>;
             validation: z.ZodArray<z.ZodObject<{
-                modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+                modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
                 closed: z.ZodBoolean;
                 consistentlyOriented: z.ZodBoolean;
                 boundaryEdgeCount: z.ZodNumber;
                 nonManifoldEdgeCount: z.ZodNumber;
                 degenerateTriangleCount: z.ZodNumber;
-                reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
                 preconditions: z.ZodArray<z.ZodObject<{
-                    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                     passed: z.ZodLiteral<true>;
                     details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
                 }, z.core.$strict>>;
             }, z.core.$strict>>;
             metrics: z.ZodArray<z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">;
                 value: z.ZodNumber;
                 unit: z.ZodEnum<{
                     millimetre: "millimetre";
@@ -689,7 +689,7 @@ export declare const analysisExchangeSchema: z.ZodObject<{
                 }>;
             }, z.core.$strict>>;
             regions: z.ZodArray<z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">;
                 frame: z.ZodLiteral<"comparison">;
                 category: z.ZodEnum<{
                     added: "added";
@@ -709,10 +709,10 @@ export declare const analysisExchangeSchema: z.ZodObject<{
                     }>;
                     triangleIndices: z.ZodArray<z.ZodNumber>;
                 }, z.core.$strict>>;
-                metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MetricId">>;
-                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                metricIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MetricId", "out">>;
+                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             }, z.core.$strict>>;
-            orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "RegionId">>;
+            orderedRegionIds: z.ZodArray<z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "RegionId", "out">>;
             adjustments: z.ZodArray<z.ZodObject<{
                 field: z.ZodEnum<{
                     parameters: "parameters";
@@ -722,10 +722,10 @@ export declare const analysisExchangeSchema: z.ZodObject<{
             }, z.core.$strict>>;
         }, z.core.$strict>, z.ZodObject<{
             state: z.ZodLiteral<"indeterminate">;
-            code: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            code: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             reasons: z.ZodArray<z.ZodString>;
             requestedMethod: z.ZodObject<{
-                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "MethodId">;
+                id: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "MethodId", "out">;
                 version: z.ZodString;
                 parameters: z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>;
             }, z.core.$strict>;
@@ -734,15 +734,15 @@ export declare const analysisExchangeSchema: z.ZodObject<{
                 angularRadians: z.ZodOptional<z.ZodNumber>;
             }, z.core.$strict>;
             validation: z.ZodArray<z.ZodObject<{
-                modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
+                modelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
                 closed: z.ZodBoolean;
                 consistentlyOriented: z.ZodBoolean;
                 boundaryEdgeCount: z.ZodNumber;
                 nonManifoldEdgeCount: z.ZodNumber;
                 degenerateTriangleCount: z.ZodNumber;
-                reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                reasons: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
                 preconditions: z.ZodArray<z.ZodObject<{
-                    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                     passed: z.ZodLiteral<true>;
                     details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
                 }, z.core.$strict>>;
@@ -753,8 +753,8 @@ export declare const analysisExchangeSchema: z.ZodObject<{
 /** Malformed messages and runtime failures are errors, not analysis outcomes. */
 export declare const analysisErrorSchema: z.ZodObject<{
     contractVersion: z.ZodLiteral<1>;
-    requestId: z.ZodOptional<z.core.$ZodBranded<z.ZodString, "RequestId">>;
-    code: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    requestId: z.ZodOptional<z.core.$ZodBranded<z.ZodString, "RequestId", "out">>;
+    code: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     message: z.ZodString;
     details: z.ZodOptional<z.ZodCustom<Record<string, import("./primitives.js").PortableJsonValue>, Record<string, import("./primitives.js").PortableJsonValue>>>;
 }, z.core.$strict>;

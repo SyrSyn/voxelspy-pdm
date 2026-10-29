@@ -1,14 +1,15 @@
 import { type ContractWarning, type Mat4, type NormalizedModel, type Sha256Digest } from "@voxelspy/contracts";
 import { type ResolvedSourceAxis, type ResolvedSourceUnit } from "./normalize.js";
-export type ExportFormat = "stl-binary" | "stl-ascii" | "obj";
+export type ExportFormat = "stl-binary" | "stl-ascii" | "obj" | "gltf" | "glb" | "3mf";
 export interface ExportOptions {
     readonly targetFormat: ExportFormat;
     /**
      * The unit `exportModel` converts canonical-frame (millimetre)
      * coordinates into before writing them. Required, never defaulted:
-     * neither STL nor OBJ can declare a unit inside the file (see
-     * `ExportResult.warnings`'s `export.unit-not-declared` entry, always
-     * present), so silently picking one on the caller's behalf would let a
+     * glTF/GLB require metre and Y-up; 3MF requires Z-up and declares this
+     * chosen length unit. Neither STL nor OBJ can declare a unit (see
+     * `ExportResult.warnings`'s `export.unit-not-declared` entry for those
+     * legacy formats), so silently picking one on the caller's behalf would let a
      * consumer of the file believe a unit that was never actually chosen.
      */
     readonly targetUnit: ResolvedSourceUnit;
@@ -60,7 +61,9 @@ export declare const EXPORTER_SAFETY_LIMITS: Readonly<{
 /**
  * Serializes `model` (a `NormalizedModel` in the canonical millimetre,
  * right-handed-Z-up frame) to bytes for `options.targetFormat`, one of
- * `"stl-binary"`, `"stl-ascii"`, or `"obj"` -- the exact subset
+ * `"stl-binary"`, `"stl-ascii"`, `"obj"`, `"gltf"`, `"glb"` or `"3mf"`.
+ * glTF/GLB require metre/Y-up and write float32 positions; 3MF declares
+ * the requested length unit and requires Z-up. All write the exact subset
  * `src/stl.ts`/`src/obj.ts` read back, so a round trip through this
  * package (`exportModel` then `importModel`) is closed: nothing is ever
  * written that this package's own importer would refuse.
@@ -74,7 +77,7 @@ export declare const EXPORTER_SAFETY_LIMITS: Readonly<{
  * `appliedModelToTarget`. Because neither STL nor OBJ has any field for
  * unit or axis metadata, that choice does not survive inside the file
  * bytes themselves -- `ExportResult.warnings` always includes an
- * `export.unit-not-declared` entry saying so, and a caller re-importing the
+ * `export.unit-not-declared` entry for STL/OBJ saying so; a caller re-importing those
  * file must supply the same `targetUnit`/`targetAxis` again (as
  * `userUnit`/`userAxis`) to recover the original geometry.
  *
@@ -92,6 +95,8 @@ export declare const EXPORTER_SAFETY_LIMITS: Readonly<{
  * consistent with this package's "never silently dedupe geometry"
  * convention). Whenever `model` has more than one mesh or more than one
  * instance, `export.instances-flattened` is added, naming the counts.
+ * glTF/GLB and 3MF deliberately flatten the same placed geometry to one
+ * mesh, disclosing discarded source hierarchy and identity.
  *
  * **Determinism.** Every coordinate is formatted by `formatNumber`
  * (`toString()`'s ECMA-262-specified shortest round-trip decimal --
@@ -137,7 +142,11 @@ export declare const EXPORTER_SAFETY_LIMITS: Readonly<{
  * vertex counts are checked against `EXPORTER_SAFETY_LIMITS` by cheap
  * arithmetic over existing typed-array lengths -- before any output buffer
  * is allocated -- and `ExportResourceLimitError` is thrown if either is
- * exceeded. An unrecognized `targetFormat` throws
+ * exceeded. Encoded output also cannot exceed the importer's 32 MiB input
+ * ceiling: binary output is checked before allocation; text is charged
+ * line by line before joining or encoding the output. Binary STL rejects
+ * finite coordinates that would overflow its float32 representation.
+ * An unrecognized `targetFormat` throws
  * `ExportUnsupportedTargetError`; an invalid `targetUnit`/`targetAxis`, or
  * geometry that flattens to zero triangles, throws `ExportInputError`.
  */

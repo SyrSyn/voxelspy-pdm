@@ -8,15 +8,30 @@ Comparison explicitly downloads the selected private sources into a browser work
 
 ## Development and checks
 
-Use Bun 1.4.3 and Node 24. Copy example configuration to private environment files outside version control.
+Use Bun 1.4.3, Node 24 and pnpm 10.33.2. Copy example configuration to private environment files outside version control.
 
 ```sh
 bun install --frozen-lockfile
+bun run toolkit:prepare
 bun run check
 bun run dev
 ```
 
 `check` validates the portable project/profile, generated theme, selected capabilities, dependency audit, lint, strict TypeScript, unit tests and production build. Browser tests require an explicitly marked disposable fixture installation, captured SMTP and operator credentials; they refuse to mutate an unmarked target. The quota journey requires an isolated fixture allowance of at most 64 revisions (the full suite uses 32); restore the normal allowance after qualification. Test credentials and operator access belong outside the checkout. Native selected-capability checks are documented in their retained skills and evaluation files. Never point a mutating suite at retained real data.
+
+`toolkit.lock.json` pins the shared source revision. Preparation fetches only that
+public checkout at build time, verifies vendored package hashes and builds the
+optional workbench from the same source. The application serves those generated
+assets through an authenticated, manifest-verified route; they are not public
+static files. `bun run suite:build` prepares the workbench and builds the host.
+The Docker build performs both steps and includes the STEP runtime's licenses
+and corresponding sources. No runtime code or source download is needed.
+
+For a deliberate toolkit update, change the lock to a reviewed commit, run
+`node scripts/toolkit.mjs vendor --source CLEAN_PINNED_CHECKOUT`, refresh the Bun
+lockfile, prepare the workbench, and repeat the full acceptance checks. Commit
+the package manifest and vendor hash record together. Never update one engine
+copy while leaving the other on a different source revision.
 
 ## Local installation
 
@@ -26,7 +41,7 @@ Run explicit additive application and job migrations using the one-shot `migrate
 
 The five-service local topology publishes loopback app 3060, capture inbox 3061, private S3 API 3062, capture SMTP 3063 and PostgreSQL 55440. No public route is configured. Magic-link email is captured locally; inbox access grants login authority and must remain private. HTTPS hosting, external identity, mail delivery and public routing require separate qualification.
 
-Source limits are 32 MiB per revision, 500,000 imported triangles, at most 1,000 revisions and 1 GiB retained source bytes per project. Operators may lower source quotas. Retained review evidence is separately bounded to 1,000 records/64 MiB per project and comments to 5,000/8 MiB. Reports accept at most 2 MiB per submission. History is immutable and no deletion/reset workflow is provided. Pending cleanup receipts require operator reconciliation; inspect the private reconciliation directory after storage/transaction faults.
+Source limits are 32 MiB per revision, 500,000 imported triangles, at most 1,000 revisions and 1 GiB retained source bytes per project. Operators may lower source quotas. Legacy review evidence is separately bounded to 1,000 records/64 MiB per project and comments to 5,000/8 MiB; each legacy review accepts at most 2 MiB. Project tool artifacts have a separate 1,000-record/1 GiB allowance, lowered by configured project quotas, and append-only comments are bounded to 5,000/8 MiB. Individual evidence JSON is bounded to 8 MiB, HTML and converted models to 32 MiB, and portable comparison sessions to 192 MiB. History is immutable and no deletion/reset workflow is provided. Pending cleanup receipts require operator reconciliation; inspect the private reconciliation directory after storage/transaction faults.
 
 ## Backup and isolated restore
 
@@ -39,6 +54,12 @@ bun scripts/pdm-backup.ts restore PRIVATE_BUNDLE NEW_RESTORE_STACK APP_PORT DB_P
 The operator supports only the validated isolated local PostgreSQL/private S3/captured SMTP topology. It stops the marked app/worker, dumps PostgreSQL, stops and archives only that stack's storage, records checksums and resumes each previously running service independently. Bundles include secrets and source bytes and are created exclusively with mode 0600. Retain them privately with an appropriate external backup policy. The exact application image is tagged and retained locally; image bytes are not included in the bundle, so this is a same-host/same-version recovery tool, not a portable off-host image backup.
 
 Restore requires a new named `voxelspy-pdm-restore-*` directory and fresh owned resources. It validates all payload hashes and archive members before creating the target, rewrites database/storage/SMTP endpoints to target-local services, preserves immutable source/report history, and leaves the target worker stopped. Verify full table fingerprints, source/report download digests, authorization and resource isolation before accepting recovery. Do not use restore to overwrite an existing installation. Automatic failover, remote backups, active-job recovery and physical-device acceptance remain outside this prototype's qualification.
+
+If Docker's automatic address pools are exhausted, the operator may supply
+`PDM_RESTORE_SUBNET` with a private IPv4 /24 to /28 network ending in `.0` after
+checking it against existing Docker networks and host routes. This changes only
+the new restore target's IPAM. The tool never prunes networks or changes daemon
+address pools.
 
 ## Project tool workspace
 

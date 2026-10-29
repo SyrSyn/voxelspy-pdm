@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AdminOpsRouteImport } from './routes/admin.ops'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as WorkbenchSplatRouteImport } from './routes/workbench.$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiOpsSummaryRouteImport } from './routes/api/ops/summary'
 import { Route as ApiPdmSplatRouteImport } from './routes/api/pdm/$'
@@ -37,6 +38,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkbenchSplatRoute = WorkbenchSplatRouteImport.update({
+  id: '/workbench/$',
+  path: '/workbench/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRoute
   '/admin/ops': typeof AdminOpsRoute
   '/api/health': typeof ApiHealthRoute
+  '/workbench/$': typeof WorkbenchSplatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/ops/summary': typeof ApiOpsSummaryRoute
   '/api/pdm/$': typeof ApiPdmSplatRoute
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppRoute
   '/admin/ops': typeof AdminOpsRoute
   '/api/health': typeof ApiHealthRoute
+  '/workbench/$': typeof WorkbenchSplatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/ops/summary': typeof ApiOpsSummaryRoute
   '/api/pdm/$': typeof ApiPdmSplatRoute
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/app': typeof AppRoute
   '/admin/ops': typeof AdminOpsRoute
   '/api/health': typeof ApiHealthRoute
+  '/workbench/$': typeof WorkbenchSplatRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/ops/summary': typeof ApiOpsSummaryRoute
   '/api/pdm/$': typeof ApiPdmSplatRoute
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/admin/ops'
     | '/api/health'
+    | '/workbench/$'
     | '/api/auth/$'
     | '/api/ops/summary'
     | '/api/pdm/$'
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/admin/ops'
     | '/api/health'
+    | '/workbench/$'
     | '/api/auth/$'
     | '/api/ops/summary'
     | '/api/pdm/$'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/admin/ops'
     | '/api/health'
+    | '/workbench/$'
     | '/api/auth/$'
     | '/api/ops/summary'
     | '/api/pdm/$'
@@ -116,6 +128,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRoute
   AdminOpsRoute: typeof AdminOpsRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  WorkbenchSplatRoute: typeof WorkbenchSplatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOpsSummaryRoute: typeof ApiOpsSummaryRoute
   ApiPdmSplatRoute: typeof ApiPdmSplatRoute
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workbench/$': {
+      id: '/workbench/$'
+      path: '/workbench/$'
+      fullPath: '/workbench/$'
+      preLoaderRoute: typeof WorkbenchSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -180,6 +200,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRoute,
   AdminOpsRoute: AdminOpsRoute,
   ApiHealthRoute: ApiHealthRoute,
+  WorkbenchSplatRoute: WorkbenchSplatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOpsSummaryRoute: ApiOpsSummaryRoute,
   ApiPdmSplatRoute: ApiPdmSplatRoute,

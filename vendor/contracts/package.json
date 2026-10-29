@@ -45,10 +45,14 @@
     "./worker": {
       "types": "./dist/worker.d.ts",
       "import": "./dist/worker.js"
+    },
+    "./hosted": {
+      "types": "./dist/hosted.d.ts",
+      "import": "./dist/hosted.js"
     }
   },
   "dependencies": {
-    "zod": "4.1.12"
+    "zod": "4.6.6"
   },
   "engines": {
     "node": ">=24"

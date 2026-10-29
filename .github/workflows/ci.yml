@@ -1,0 +1,29 @@
+name: Suite checks
+on: [push, pull_request]
+concurrency:
+  group: suite-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: postgresql://fixture:fixture@127.0.0.1:1/fixture
+      BETTER_AUTH_SECRET: ci-build-placeholder-with-at-least-32-characters
+      APP_BASE_URL: http://127.0.0.1:3070
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - run: npm install --global pnpm@10.33.2
+      - run: bun install --frozen-lockfile
+      - name: Verify pinned engine packages
+        run: bun run toolkit:verify
+      - name: Build shared tools from their pinned source revision
+        run: bun run toolkit:prepare
+      - name: Check profile, dependencies, types, tests and production build
+        run: bun run check

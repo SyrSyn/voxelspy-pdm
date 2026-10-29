@@ -4,6 +4,7 @@ import { parseGltf } from "./gltf.js";
 import { normalizePositions, countDegenerateTriangles, sourceToModelTransform, } from "./normalize.js";
 import { parseObj } from "./obj.js";
 import { parseStl } from "./stl.js";
+import { detectStepSourceUnit, importStepModel, } from "./step.js";
 import { parseThreeMf } from "./threemf.js";
 export { exportModel, formatNumber, EXPORTER_SAFETY_LIMITS, } from "./export.js";
 export { ExportInputError, ExportResourceLimitError, ExportUnsupportedTargetError, UnsafeArchiveError, UnsupportedInputError, } from "./errors.js";
@@ -36,7 +37,7 @@ export const IMPORTER_SAFETY_LIMITS = Object.freeze({
 export const importerDescriptor = importerDescriptorSchema.parse({
     id: "voxelspy.mesh",
     version: "0.1.0",
-    formats: ["stl", "obj", "gltf", "glb", "3mf"],
+    formats: ["stl", "obj", "gltf", "glb", "3mf", "step"],
     mediaTypes: [
         "model/stl",
         "application/sla",
@@ -45,14 +46,15 @@ export const importerDescriptor = importerDescriptorSchema.parse({
         "model/gltf+json",
         "model/gltf-binary",
         "model/3mf",
+        "model/step",
     ],
-    extensions: ["stl", "obj", "gltf", "glb", "3mf"],
+    extensions: ["stl", "obj", "gltf", "glb", "3mf", "step", "stp"],
     capabilities: {
         // glTF/GLB node hierarchies and 3MF build-item/component hierarchies
         // are both imported as `placement: { kind: "hierarchy" }`; STL/OBJ
         // always produce a single flat instance.
         assemblies: true,
-        tessellationProvenance: false,
+        tessellationProvenance: true,
         // Every resource this importer reads (glTF/GLB buffers and, defensively,
         // images; every 3MF ZIP entry) must be embedded in the input bytes
         // themselves; anything external -- a glTF external URI, a 3MF
@@ -63,7 +65,7 @@ export const importerDescriptor = importerDescriptorSchema.parse({
         externalResources: false,
     },
 });
-export async function importModel(input) {
+export async function importModel(input, runtime = {}) {
     const parsed = importRequestSchema.safeParse(input);
     if (!parsed.success) {
         return failure("invalid-input", "Import request did not satisfy the public contract.");
@@ -76,8 +78,32 @@ export async function importModel(input) {
         request.format !== "obj" &&
         request.format !== "gltf" &&
         request.format !== "glb" &&
-        request.format !== "3mf") {
+        request.format !== "3mf" &&
+        request.format !== "step") {
         return failure("unsupported-input", `Format ${request.format} is not supported.`);
+    }
+    if (request.format === "step") {
+        if (!runtime.stepRuntime)
+            return failure("unsupported-input", "STEP requires an explicitly configured, isolated native-WASM runtime.");
+        try {
+            const detectedUnit = detectStepSourceUnit(request.bytes);
+            const frame = resolveFrame(request, detectedUnit, "unknown");
+            if ("result" in frame)
+                return frame.result;
+            const model = await importStepModel(request, frame, runtime.stepRuntime, {
+                triangleCount: IMPORTER_SAFETY_LIMITS.triangleCount,
+                vertexCount: IMPORTER_SAFETY_LIMITS.vertexCount,
+            });
+            const result = importResultSchema.parse({
+                contractVersion: 1,
+                ok: true,
+                model,
+            });
+            return importExchangeSchema.parse({ request, result }).result;
+        }
+        catch (error) {
+            return mapImportError(error);
+        }
     }
     // 3MF Core always declares (or, absent a `unit` attribute, spec-defaults)
     // its own unit, and this package resolves its coordinate axis as
@@ -175,6 +201,8 @@ function mapImportError(error) {
 }
 export function inferFormat(sourceName) {
     const extension = /\.([^.]+)$/u.exec(sourceName)?.[1]?.toLowerCase();
+    if (extension === "step" || extension === "stp")
+        return "step";
     return extension === "stl" ||
         extension === "obj" ||
         extension === "gltf" ||

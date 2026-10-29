@@ -31,7 +31,7 @@ function environment(text: string) {
 }
 async function saveEnvironment(path: string, values: Record<string,string>) { await writeFile(path,Object.entries(values).map(([k,v])=>`${k}=${v}`).join('\n')+'\n',{mode:0o600}); await chmod(path,0o600) }
 function compose(stack: string, args: string[], input?: Buffer) { return run('docker',['compose','-f',join(stack,'compose.yaml'),...args],input) }
-async function marker(stack: string) { const value=JSON.parse(await readFile(join(stack,'installation.json'),'utf8')) as { id: string; name: string }; if(!/^[0-9a-f-]{36}$/u.test(value.id) || !/^voxelspy-pdm(?:-restore-[a-z0-9-]+)?$/u.test(value.name) || basename(stack)!==value.name) throw new Error('The stack installation marker is invalid.'); return value }
+async function marker(stack: string) { const value=JSON.parse(await readFile(join(stack,'installation.json'),'utf8')) as { id: string; name: string }; if(!/^[0-9a-f-]{36}$/u.test(value.id) || !/^voxelspy-pdm(?:-restore-[a-z0-9-]+|-suite-check)?$/u.test(value.name) || basename(stack)!==value.name) throw new Error('The stack installation marker is invalid.'); return value }
 function safeArchive(file: string, allowed?: Set<string>) {
   const names=run('tar',['-tf',file]).split('\n')
   for(const entry of names) { const name=entry.replace(/^\.\//u,''); if(name==='' || name==='.') continue; if(name.startsWith('/') || name.split('/').includes('..') || !/^[A-Za-z0-9._/-]+$/u.test(name) || (allowed && !allowed.has(name))) throw new Error('Unsafe or unexpected backup archive member.') }
@@ -58,7 +58,10 @@ async function create(stack: string, output: string) {
   try {
     compose(stack,['stop','app','worker'])
     capture('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_dump','-U','voxelspy_pdm','-d','voxelspy_pdm','--format=custom','--no-owner','--no-acl'],join(temporary,'database.dump'))
-    const counts=JSON.parse(compose(stack,['exec','-T','postgres','psql','-U','voxelspy_pdm','-d','voxelspy_pdm','-Atc',"SELECT json_build_object('users',(SELECT count(*) FROM \"user\"),'workspaces',(SELECT count(*) FROM organization),'projects',(SELECT count(*) FROM pdm_project),'revisions',(SELECT count(*) FROM pdm_revision),'reviews',(SELECT count(*) FROM pdm_review),'comments',(SELECT count(*) FROM pdm_comment),'audit',(SELECT count(*) FROM audit_event))"])) as Record<string,number>
+    const tables=JSON.parse(compose(stack,['exec','-T','postgres','psql','-U','voxelspy_pdm','-d','voxelspy_pdm','-Atc',"SELECT coalesce(json_agg(tablename ORDER BY tablename),'[]') FROM pg_tables WHERE schemaname='public'"])) as string[]
+    if(!tables.length || tables.some(table=>!/^[a-z_][a-z0-9_]*$/u.test(table))) throw new Error('Unexpected backup table names.')
+    const countQuery="SELECT json_object_agg(name,total) FROM ("+tables.map(table=>`SELECT '${table}' AS name,count(*) AS total FROM public."${table}"`).join(' UNION ALL ')+") counts"
+    const counts=JSON.parse(compose(stack,['exec','-T','postgres','psql','-U','voxelspy_pdm','-d','voxelspy_pdm','-Atc',countQuery])) as Record<string,number>
     compose(stack,['stop','storage'])
     capture('docker',['cp',`${install.name}-storage:/data/.`,'-'],join(temporary,'objects.tar'))
     for(const file of ['.env','.runtime.env','compose.yaml']) { await copyFile(join(stack,file),join(temporary,file)); await chmod(join(temporary,file),0o600) }
@@ -119,13 +122,23 @@ async function restore(bundle: string, stack: string, ports: number[]) {
     await writeFile(join(stack,'installation.json'),JSON.stringify({schemaVersion:1,id,name,restoredFrom:manifest.installationId})+'\n',{mode:0o600})
     const template=await readFile(new URL('../compose.yaml',import.meta.url),'utf8')
     await writeFile(join(stack,'compose.yaml'),template.replaceAll('voxelspy-pdm',name).replace('context: .','context: '+resolve(new URL('..',import.meta.url).pathname)))
+    const subnet=process.env.PDM_RESTORE_SUBNET
+    if(subnet) {
+      const match=/^(10\.\d{1,3}\.\d{1,3}\.0|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.0|192\.168\.\d{1,3}\.0)\/(24|25|26|27|28)$/u.exec(subnet)
+      if(!match || subnet.split('/')[0]!.split('.').some(value=>Number(value)>255)) throw new Error('Restore subnet must be an explicit private IPv4 /24 to /28 network ending in .0, checked against local routes.')
+      const configuration=JSON.parse(compose(stack,['config','--format','json'])) as {networks:Record<string,{ipam?:{config:{subnet:string}[]}}>}
+      configuration.networks.default!.ipam={config:[{subnet}]}
+      await writeFile(join(stack,'compose.yaml'),JSON.stringify(configuration,null,2)+'\n',{mode:0o600})
+    }
     compose(stack,['config','-q']); compose(stack,['up','-d','postgres']); compose(stack,['create','storage'])
     feed('docker',['cp','-',`${name}-storage:/data`],join(temporary,'objects.tar'))
     for(let attempt=0;attempt<60;attempt++) { const result=spawnSync('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_isready','-U','voxelspy_pdm','-d','voxelspy_pdm']); if(result.status===0) break; await new Promise(resolveWait=>setTimeout(resolveWait,500)); if(attempt===59) throw new Error('Restore database did not become ready.') }
     feed('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_restore','-U','voxelspy_pdm','-d','voxelspy_pdm','--no-owner','--no-acl','--exit-on-error'],join(temporary,'database.dump'))
     const appPassword=decodeURIComponent(new URL(runtime.DATABASE_URL ?? '').password)
     if(!/^[a-f0-9]{48}$/u.test(appPassword)) throw new Error('The restore runtime password format is unsupported.')
-    const grants=`CREATE ROLE voxelspy_pdm_app LOGIN PASSWORD '${appPassword}'; GRANT CONNECT ON DATABASE voxelspy_pdm TO voxelspy_pdm_app; REVOKE CREATE ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public,pgboss TO voxelspy_pdm_app; REVOKE UPDATE,DELETE ON pdm_revision,pdm_review,pdm_comment,audit_event FROM voxelspy_pdm_app;`
+    const immutable=JSON.parse(compose(stack,['exec','-T','postgres','psql','-U','voxelspy_pdm','-d','voxelspy_pdm','-Atc',"SELECT coalesce(json_agg(tablename ORDER BY tablename),'[]') FROM pg_tables WHERE schemaname='public' AND tablename IN ('pdm_revision','pdm_review','pdm_comment','audit_event','pdm_artifact','pdm_artifact_comment')"])) as string[]
+    if(immutable.length<4 || immutable.some(table=>!/^pdm_(revision|review|comment|artifact|artifact_comment)$|^audit_event$/u.test(table))) throw new Error('Immutable history tables are incomplete.')
+    const grants=`CREATE ROLE voxelspy_pdm_app LOGIN PASSWORD '${appPassword}'; GRANT CONNECT ON DATABASE voxelspy_pdm TO voxelspy_pdm_app; REVOKE CREATE ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public,pgboss TO voxelspy_pdm_app; REVOKE UPDATE,DELETE ON ${immutable.join(',')} FROM voxelspy_pdm_app;`
     compose(stack,['exec','-T','postgres','psql','-v','ON_ERROR_STOP=1','-U','voxelspy_pdm','-d','voxelspy_pdm'],Buffer.from(grants))
     run('tar',['-xf',join(temporary,'reconciliation.tar'),'-C',join(stack,'private/reconciliation')])
     compose(stack,['up','-d','storage','mailpit','app'])

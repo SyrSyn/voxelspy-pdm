@@ -13,10 +13,19 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./step": {
+      "types": "./dist/step.d.ts",
+      "import": "./dist/step.js"
+    },
+    "./step-runtime-node": {
+      "types": "./dist/step-runtime-node.d.ts",
+      "import": "./dist/step-runtime-node.js"
     }
   },
   "dependencies": {
-    "@voxelspy/contracts": "file:../contracts"
+    "@voxelspy/contracts": "file:../contracts",
+    "occt-import-js": "0.0.23"
   },
   "engines": {
     "node": ">=24"

@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
 const developmentSecret = "development-only-secret-change-me-now";
 const errors = [];
 
@@ -44,4 +47,12 @@ if (errors.length > 0) {
 	process.exit(1);
 }
 
+const toolkitDirectory = resolve(process.env.PDM_TOOLKIT_DIRECTORY ?? ".output/toolkit");
+const toolkit = JSON.parse(await readFile(resolve(toolkitDirectory, "manifest.json"), "utf8"));
+if (toolkit.schemaVersion !== 1 || !/^[a-f0-9]{40}$/.test(toolkit.toolkitCommit) ||
+    (process.env.PDM_TOOLKIT_COMMIT && process.env.PDM_TOOLKIT_COMMIT !== toolkit.toolkitCommit)) {
+	throw new Error("The prepared toolkit does not match the installation's engine pin.");
+}
+process.env.PDM_TOOLKIT_DIRECTORY = toolkitDirectory;
+process.env.PDM_TOOLKIT_COMMIT = toolkit.toolkitCommit;
 await import("../.output/server/index.mjs");

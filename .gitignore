@@ -5,6 +5,9 @@ dist
 !/vendor/contracts/dist/
 !/vendor/importers/dist/
 !/vendor/analysis/dist/
+!/vendor/session-archive/dist/
+.cache/
+.toolkit/
 .vscode/
 dist-ssr
 *.local

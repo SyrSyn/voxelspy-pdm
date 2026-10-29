@@ -9,7 +9,7 @@ export declare const documentReferenceSchema: z.ZodObject<{
 }, z.core.$strict>;
 export type DocumentReference = z.infer<typeof documentReferenceSchema>;
 export declare const adapterReferenceSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     version: z.ZodString;
 }, z.core.$strict>;
 export type AdapterReference = z.infer<typeof adapterReferenceSchema>;
@@ -53,7 +53,7 @@ export declare const adapterCapabilitiesSchema: z.ZodObject<{
 export type AdapterCapabilities = z.infer<typeof adapterCapabilitiesSchema>;
 export declare const importerAdapterDescriptorSchema: z.ZodObject<{
     contractVersion: z.ZodLiteral<1>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     version: z.ZodString;
     inputContractVersion: z.ZodLiteral<1>;
     inputTransport: z.ZodLiteral<"owned-byte-buffer">;
@@ -62,7 +62,7 @@ export declare const importerAdapterDescriptorSchema: z.ZodObject<{
         "node-worker": "node-worker";
     }>>;
     formats: z.ZodArray<z.ZodObject<{
-        formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         mediaTypes: z.ZodArray<z.ZodString>;
         extensions: z.ZodArray<z.ZodString>;
     }, z.core.$strict>>;
@@ -117,7 +117,7 @@ export declare const importerRegistrySchema: z.ZodObject<{
     registryVersion: z.ZodString;
     adapters: z.ZodArray<z.ZodObject<{
         contractVersion: z.ZodLiteral<1>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         version: z.ZodString;
         inputContractVersion: z.ZodLiteral<1>;
         inputTransport: z.ZodLiteral<"owned-byte-buffer">;
@@ -126,7 +126,7 @@ export declare const importerRegistrySchema: z.ZodObject<{
             "node-worker": "node-worker";
         }>>;
         formats: z.ZodArray<z.ZodObject<{
-            formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             mediaTypes: z.ZodArray<z.ZodString>;
             extensions: z.ZodArray<z.ZodString>;
         }, z.core.$strict>>;
@@ -178,7 +178,7 @@ export declare const importerRegistrySchema: z.ZodObject<{
 }, z.core.$strict>;
 export type ImporterRegistry = z.infer<typeof importerRegistrySchema>;
 export declare const dependencyComponentSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     name: z.ZodString;
     version: z.ZodString;
     role: z.ZodEnum<{
@@ -206,11 +206,11 @@ export declare const dependencyComponentSchema: z.ZodObject<{
 export declare const dependencyInventorySchema: z.ZodObject<{
     contractVersion: z.ZodLiteral<1>;
     adapter: z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         version: z.ZodString;
     }, z.core.$strict>;
     components: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         name: z.ZodString;
         version: z.ZodString;
         role: z.ZodEnum<{
@@ -238,9 +238,9 @@ export declare const dependencyInventorySchema: z.ZodObject<{
 }, z.core.$strict>;
 export type DependencyInventory = z.infer<typeof dependencyInventorySchema>;
 export declare const fixtureAssetSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     path: z.ZodString;
-    formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     mediaType: z.ZodString;
     bytes: z.ZodNumber;
     digest: z.ZodObject<{
@@ -250,7 +250,7 @@ export declare const fixtureAssetSchema: z.ZodObject<{
     provenance: z.ZodDiscriminatedUnion<[z.ZodObject<{
         kind: z.ZodLiteral<"project-generated">;
         generator: z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             version: z.ZodString;
             parametersDigest: z.ZodObject<{
                 algorithm: z.ZodLiteral<"sha256">;
@@ -306,7 +306,7 @@ export declare const fixtureOutcomeSchema: z.ZodDiscriminatedUnion<[z.ZodObject<
         "right-handed-z-up": "right-handed-z-up";
         "right-handed-y-up": "right-handed-y-up";
     }>;
-    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
     meshes: z.ZodNumber;
     vertices: z.ZodNumber;
     triangles: z.ZodNumber;
@@ -320,18 +320,18 @@ export declare const fixtureOutcomeSchema: z.ZodDiscriminatedUnion<[z.ZodObject<
         "resource-limit": "resource-limit";
         "needs-input": "needs-input";
     }>;
-    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
 }, z.core.$strict>], "kind">;
 export type FixtureOutcome = z.infer<typeof fixtureOutcomeSchema>;
 export declare const fixtureCaseSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
-    assetId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+    assetId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     adapter: z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         version: z.ZodString;
     }, z.core.$strict>;
-    targetModelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-    formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    targetModelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+    formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     sourceName: z.ZodString;
     options: z.ZodObject<{
         declaredUnit: z.ZodOptional<z.ZodEnum<{
@@ -401,7 +401,7 @@ export declare const fixtureCaseSchema: z.ZodObject<{
             "right-handed-z-up": "right-handed-z-up";
             "right-handed-y-up": "right-handed-y-up";
         }>;
-        warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+        warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         meshes: z.ZodNumber;
         vertices: z.ZodNumber;
         triangles: z.ZodNumber;
@@ -415,17 +415,17 @@ export declare const fixtureCaseSchema: z.ZodObject<{
             "resource-limit": "resource-limit";
             "needs-input": "needs-input";
         }>;
-        warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+        warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
     }, z.core.$strict>], "kind">;
 }, z.core.$strict>;
 export declare const fixtureManifestSchema: z.ZodObject<{
     contractVersion: z.ZodLiteral<1>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     version: z.ZodString;
     assets: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         path: z.ZodString;
-        formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         mediaType: z.ZodString;
         bytes: z.ZodNumber;
         digest: z.ZodObject<{
@@ -435,7 +435,7 @@ export declare const fixtureManifestSchema: z.ZodObject<{
         provenance: z.ZodDiscriminatedUnion<[z.ZodObject<{
             kind: z.ZodLiteral<"project-generated">;
             generator: z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 version: z.ZodString;
                 parametersDigest: z.ZodObject<{
                     algorithm: z.ZodLiteral<"sha256">;
@@ -460,14 +460,14 @@ export declare const fixtureManifestSchema: z.ZodObject<{
         }, z.core.$strict>], "kind">;
     }, z.core.$strict>>;
     cases: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
-        assetId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+        assetId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         adapter: z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             version: z.ZodString;
         }, z.core.$strict>;
-        targetModelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-        formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        targetModelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+        formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         sourceName: z.ZodString;
         options: z.ZodObject<{
             declaredUnit: z.ZodOptional<z.ZodEnum<{
@@ -537,7 +537,7 @@ export declare const fixtureManifestSchema: z.ZodObject<{
                 "right-handed-z-up": "right-handed-z-up";
                 "right-handed-y-up": "right-handed-y-up";
             }>;
-            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             meshes: z.ZodNumber;
             vertices: z.ZodNumber;
             triangles: z.ZodNumber;
@@ -551,13 +551,13 @@ export declare const fixtureManifestSchema: z.ZodObject<{
                 "resource-limit": "resource-limit";
                 "needs-input": "needs-input";
             }>;
-            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         }, z.core.$strict>], "kind">;
     }, z.core.$strict>>;
 }, z.core.$strict>;
 export type FixtureManifest = z.infer<typeof fixtureManifestSchema>;
 export declare const benchmarkEnvironmentSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     runtime: z.ZodObject<{
         kind: z.ZodEnum<{
             browser: "browser";
@@ -581,10 +581,10 @@ export declare const benchmarkEnvironmentSchema: z.ZodObject<{
     }>;
     logicalCores: z.ZodNumber;
     memoryBytes: z.ZodNumber;
-    hardwareClass: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    hardwareClass: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>;
 export declare const benchmarkMetricPolicySchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     unit: z.ZodEnum<{
         microsecond: "microsecond";
         byte: "byte";
@@ -602,7 +602,7 @@ export declare const benchmarkMetricPolicySchema: z.ZodObject<{
     threshold: z.ZodNumber;
 }, z.core.$strict>;
 export declare const benchmarkTierSchema: z.ZodObject<{
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     classification: z.ZodEnum<{
         research: "research";
         release: "release";
@@ -621,7 +621,7 @@ export declare const benchmarkTierSchema: z.ZodObject<{
         measured: z.ZodNumber;
     }, z.core.$strict>;
     metrics: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         unit: z.ZodEnum<{
             microsecond: "microsecond";
             byte: "byte";
@@ -641,10 +641,10 @@ export declare const benchmarkTierSchema: z.ZodObject<{
 }, z.core.$strict>;
 export declare const benchmarkManifestSchema: z.ZodObject<{
     contractVersion: z.ZodLiteral<1>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     version: z.ZodString;
     environments: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         runtime: z.ZodObject<{
             kind: z.ZodEnum<{
                 browser: "browser";
@@ -668,10 +668,10 @@ export declare const benchmarkManifestSchema: z.ZodObject<{
         }>;
         logicalCores: z.ZodNumber;
         memoryBytes: z.ZodNumber;
-        hardwareClass: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        hardwareClass: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>>;
     tiers: z.ZodArray<z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         classification: z.ZodEnum<{
             research: "research";
             release: "release";
@@ -690,7 +690,7 @@ export declare const benchmarkManifestSchema: z.ZodObject<{
             measured: z.ZodNumber;
         }, z.core.$strict>;
         metrics: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             unit: z.ZodEnum<{
                 microsecond: "microsecond";
                 byte: "byte";
@@ -712,14 +712,14 @@ export declare const benchmarkManifestSchema: z.ZodObject<{
 export type BenchmarkManifest = z.infer<typeof benchmarkManifestSchema>;
 export declare const releaseGateSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     kind: z.ZodLiteral<"fixture-cases">;
-    caseIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    caseIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"deterministic-replay">;
-    caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     minimumRuns: z.ZodNumber;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"capability-evidence">;
@@ -728,29 +728,29 @@ export declare const releaseGateSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
         "native-step": "native-step";
         "external-resource-resolution": "external-resource-resolution";
     }>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"fixture-licenses">;
-    assetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    assetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"dependency-licenses">;
-    componentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    componentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"benchmark">;
-    tierId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-    environmentId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-    metricId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    tierId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+    environmentId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+    metricId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"network-isolation">;
     maximumRequests: z.ZodNumber;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"security-audit">;
@@ -760,17 +760,17 @@ export declare const releaseGateSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
         moderate: z.ZodNumber;
         low: z.ZodNumber;
     }, z.core.$strict>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
 }, z.core.$strict>], "kind">;
 export type ReleaseGate = z.infer<typeof releaseGateSchema>;
 export declare const releasePolicySchema: z.ZodObject<{
     contractVersion: z.ZodLiteral<1>;
-    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     version: z.ZodString;
     subject: z.ZodObject<{
         adapter: z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             version: z.ZodString;
         }, z.core.$strict>;
         artifactDigest: z.ZodObject<{
@@ -808,14 +808,14 @@ export declare const releasePolicySchema: z.ZodObject<{
     }, z.core.$strict>;
     gates: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
         kind: z.ZodLiteral<"fixture-cases">;
-        caseIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        caseIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"deterministic-replay">;
-        caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         minimumRuns: z.ZodNumber;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"capability-evidence">;
@@ -824,29 +824,29 @@ export declare const releasePolicySchema: z.ZodObject<{
             "native-step": "native-step";
             "external-resource-resolution": "external-resource-resolution";
         }>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"fixture-licenses">;
-        assetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        assetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"dependency-licenses">;
-        componentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        componentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"benchmark">;
-        tierId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-        environmentId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-        metricId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        tierId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+        environmentId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+        metricId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"network-isolation">;
         maximumRequests: z.ZodNumber;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"security-audit">;
@@ -856,7 +856,7 @@ export declare const releasePolicySchema: z.ZodObject<{
             moderate: z.ZodNumber;
             low: z.ZodNumber;
         }, z.core.$strict>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
     }, z.core.$strict>], "kind">>;
 }, z.core.$strict>;
@@ -864,7 +864,7 @@ export type ReleasePolicy = z.infer<typeof releasePolicySchema>;
 export declare const releaseObservationSchema: z.ZodDiscriminatedUnion<[z.ZodObject<{
     kind: z.ZodLiteral<"fixture-cases">;
     cases: z.ZodArray<z.ZodObject<{
-        caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         assetDigest: z.ZodObject<{
             algorithm: z.ZodLiteral<"sha256">;
             value: z.ZodString;
@@ -901,7 +901,7 @@ export declare const releaseObservationSchema: z.ZodDiscriminatedUnion<[z.ZodObj
                 "right-handed-z-up": "right-handed-z-up";
                 "right-handed-y-up": "right-handed-y-up";
             }>;
-            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             meshes: z.ZodNumber;
             vertices: z.ZodNumber;
             triangles: z.ZodNumber;
@@ -915,18 +915,18 @@ export declare const releaseObservationSchema: z.ZodDiscriminatedUnion<[z.ZodObj
                 "resource-limit": "resource-limit";
                 "needs-input": "needs-input";
             }>;
-            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+            warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
         }, z.core.$strict>], "kind">;
     }, z.core.$strict>>;
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"deterministic-replay">;
-    caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     runDigests: z.ZodArray<z.ZodObject<{
         algorithm: z.ZodLiteral<"sha256">;
         value: z.ZodString;
     }, z.core.$strict>>;
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"capability-evidence">;
     capability: z.ZodEnum<{
@@ -939,26 +939,26 @@ export declare const releaseObservationSchema: z.ZodDiscriminatedUnion<[z.ZodObj
         algorithm: z.ZodLiteral<"sha256">;
         value: z.ZodString;
     }, z.core.$strict>;
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"fixture-licenses">;
-    reviewedAssetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    reviewedAssetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"dependency-licenses">;
-    reviewedComponentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    reviewedComponentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"benchmark">;
-    tierId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-    environmentId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-    metricId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    tierId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+    environmentId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+    metricId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     samples: z.ZodArray<z.ZodNumber>;
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"network-isolation">;
     requests: z.ZodNumber;
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>, z.ZodObject<{
     kind: z.ZodLiteral<"security-audit">;
     advisoryDatabaseDigest: z.ZodObject<{
@@ -971,7 +971,7 @@ export declare const releaseObservationSchema: z.ZodDiscriminatedUnion<[z.ZodObj
         moderate: z.ZodNumber;
         low: z.ZodNumber;
     }, z.core.$strict>;
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
 }, z.core.$strict>], "kind">;
 export type ReleaseObservation = z.infer<typeof releaseObservationSchema>;
 export declare const releaseEvidenceSchema: z.ZodObject<{
@@ -985,7 +985,7 @@ export declare const releaseEvidenceSchema: z.ZodObject<{
     }, z.core.$strict>;
     subject: z.ZodObject<{
         adapter: z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             version: z.ZodString;
         }, z.core.$strict>;
         artifactDigest: z.ZodObject<{
@@ -1022,14 +1022,14 @@ export declare const releaseEvidenceSchema: z.ZodObject<{
         }, z.core.$strict>;
     }, z.core.$strict>;
     harness: z.ZodObject<{
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         version: z.ZodString;
         sourceRevision: z.ZodString;
     }, z.core.$strict>;
     observations: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
         kind: z.ZodLiteral<"fixture-cases">;
         cases: z.ZodArray<z.ZodObject<{
-            caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             assetDigest: z.ZodObject<{
                 algorithm: z.ZodLiteral<"sha256">;
                 value: z.ZodString;
@@ -1066,7 +1066,7 @@ export declare const releaseEvidenceSchema: z.ZodObject<{
                     "right-handed-z-up": "right-handed-z-up";
                     "right-handed-y-up": "right-handed-y-up";
                 }>;
-                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
                 meshes: z.ZodNumber;
                 vertices: z.ZodNumber;
                 triangles: z.ZodNumber;
@@ -1080,18 +1080,18 @@ export declare const releaseEvidenceSchema: z.ZodObject<{
                     "resource-limit": "resource-limit";
                     "needs-input": "needs-input";
                 }>;
-                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             }, z.core.$strict>], "kind">;
         }, z.core.$strict>>;
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"deterministic-replay">;
-        caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         runDigests: z.ZodArray<z.ZodObject<{
             algorithm: z.ZodLiteral<"sha256">;
             value: z.ZodString;
         }, z.core.$strict>>;
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"capability-evidence">;
         capability: z.ZodEnum<{
@@ -1104,26 +1104,26 @@ export declare const releaseEvidenceSchema: z.ZodObject<{
             algorithm: z.ZodLiteral<"sha256">;
             value: z.ZodString;
         }, z.core.$strict>;
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"fixture-licenses">;
-        reviewedAssetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        reviewedAssetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"dependency-licenses">;
-        reviewedComponentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        reviewedComponentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"benchmark">;
-        tierId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-        environmentId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-        metricId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        tierId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+        environmentId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+        metricId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         samples: z.ZodArray<z.ZodNumber>;
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"network-isolation">;
         requests: z.ZodNumber;
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>, z.ZodObject<{
         kind: z.ZodLiteral<"security-audit">;
         advisoryDatabaseDigest: z.ZodObject<{
@@ -1136,7 +1136,7 @@ export declare const releaseEvidenceSchema: z.ZodObject<{
             moderate: z.ZodNumber;
             low: z.ZodNumber;
         }, z.core.$strict>;
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     }, z.core.$strict>], "kind">>;
 }, z.core.$strict>;
 export type ReleaseEvidence = z.infer<typeof releaseEvidenceSchema>;
@@ -1150,11 +1150,11 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
     }, z.core.$strict>;
     policy: z.ZodObject<{
         contractVersion: z.ZodLiteral<1>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         version: z.ZodString;
         subject: z.ZodObject<{
             adapter: z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 version: z.ZodString;
             }, z.core.$strict>;
             artifactDigest: z.ZodObject<{
@@ -1192,14 +1192,14 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
         }, z.core.$strict>;
         gates: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
             kind: z.ZodLiteral<"fixture-cases">;
-            caseIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            caseIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             required: z.ZodBoolean;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"deterministic-replay">;
-            caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             minimumRuns: z.ZodNumber;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             required: z.ZodBoolean;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"capability-evidence">;
@@ -1208,29 +1208,29 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                 "native-step": "native-step";
                 "external-resource-resolution": "external-resource-resolution";
             }>;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             required: z.ZodBoolean;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"fixture-licenses">;
-            assetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            assetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             required: z.ZodBoolean;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"dependency-licenses">;
-            componentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            componentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             required: z.ZodBoolean;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"benchmark">;
-            tierId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-            environmentId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-            metricId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            tierId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+            environmentId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+            metricId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             required: z.ZodBoolean;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"network-isolation">;
             maximumRequests: z.ZodNumber;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             required: z.ZodBoolean;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"security-audit">;
@@ -1240,7 +1240,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                 moderate: z.ZodNumber;
                 low: z.ZodNumber;
             }, z.core.$strict>;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             required: z.ZodBoolean;
         }, z.core.$strict>], "kind">>;
     }, z.core.$strict>;
@@ -1255,7 +1255,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
         }, z.core.$strict>;
         subject: z.ZodObject<{
             adapter: z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 version: z.ZodString;
             }, z.core.$strict>;
             artifactDigest: z.ZodObject<{
@@ -1292,14 +1292,14 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
             }, z.core.$strict>;
         }, z.core.$strict>;
         harness: z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             version: z.ZodString;
             sourceRevision: z.ZodString;
         }, z.core.$strict>;
         observations: z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
             kind: z.ZodLiteral<"fixture-cases">;
             cases: z.ZodArray<z.ZodObject<{
-                caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 assetDigest: z.ZodObject<{
                     algorithm: z.ZodLiteral<"sha256">;
                     value: z.ZodString;
@@ -1336,7 +1336,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                         "right-handed-z-up": "right-handed-z-up";
                         "right-handed-y-up": "right-handed-y-up";
                     }>;
-                    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
                     meshes: z.ZodNumber;
                     vertices: z.ZodNumber;
                     triangles: z.ZodNumber;
@@ -1350,18 +1350,18 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                         "resource-limit": "resource-limit";
                         "needs-input": "needs-input";
                     }>;
-                    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                    warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
                 }, z.core.$strict>], "kind">;
             }, z.core.$strict>>;
-            gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"deterministic-replay">;
-            caseId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            caseId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             runDigests: z.ZodArray<z.ZodObject<{
                 algorithm: z.ZodLiteral<"sha256">;
                 value: z.ZodString;
             }, z.core.$strict>>;
-            gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"capability-evidence">;
             capability: z.ZodEnum<{
@@ -1374,26 +1374,26 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                 algorithm: z.ZodLiteral<"sha256">;
                 value: z.ZodString;
             }, z.core.$strict>;
-            gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"fixture-licenses">;
-            reviewedAssetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-            gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            reviewedAssetIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+            gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"dependency-licenses">;
-            reviewedComponentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
-            gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            reviewedComponentIds: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
+            gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"benchmark">;
-            tierId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-            environmentId: z.core.$ZodBranded<z.ZodString, "EntityId">;
-            metricId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            tierId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+            environmentId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+            metricId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             samples: z.ZodArray<z.ZodNumber>;
-            gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"network-isolation">;
             requests: z.ZodNumber;
-            gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>, z.ZodObject<{
             kind: z.ZodLiteral<"security-audit">;
             advisoryDatabaseDigest: z.ZodObject<{
@@ -1406,7 +1406,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                 moderate: z.ZodNumber;
                 low: z.ZodNumber;
             }, z.core.$strict>;
-            gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>], "kind">>;
     }, z.core.$strict>;
     registryReference: z.ZodObject<{
@@ -1421,7 +1421,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
         registryVersion: z.ZodString;
         adapters: z.ZodArray<z.ZodObject<{
             contractVersion: z.ZodLiteral<1>;
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             version: z.ZodString;
             inputContractVersion: z.ZodLiteral<1>;
             inputTransport: z.ZodLiteral<"owned-byte-buffer">;
@@ -1430,7 +1430,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                 "node-worker": "node-worker";
             }>>;
             formats: z.ZodArray<z.ZodObject<{
-                formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 mediaTypes: z.ZodArray<z.ZodString>;
                 extensions: z.ZodArray<z.ZodString>;
             }, z.core.$strict>>;
@@ -1489,12 +1489,12 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
     }, z.core.$strict>;
     fixtures: z.ZodObject<{
         contractVersion: z.ZodLiteral<1>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         version: z.ZodString;
         assets: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             path: z.ZodString;
-            formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             mediaType: z.ZodString;
             bytes: z.ZodNumber;
             digest: z.ZodObject<{
@@ -1504,7 +1504,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
             provenance: z.ZodDiscriminatedUnion<[z.ZodObject<{
                 kind: z.ZodLiteral<"project-generated">;
                 generator: z.ZodObject<{
-                    id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                    id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                     version: z.ZodString;
                     parametersDigest: z.ZodObject<{
                         algorithm: z.ZodLiteral<"sha256">;
@@ -1529,14 +1529,14 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
             }, z.core.$strict>], "kind">;
         }, z.core.$strict>>;
         cases: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
-            assetId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
+            assetId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             adapter: z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 version: z.ZodString;
             }, z.core.$strict>;
-            targetModelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId">, "ModelId">;
-            formatId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            targetModelId: z.core.$ZodBranded<z.core.$ZodBranded<z.ZodString, "EntityId", "out">, "ModelId", "out">;
+            formatId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             sourceName: z.ZodString;
             options: z.ZodObject<{
                 declaredUnit: z.ZodOptional<z.ZodEnum<{
@@ -1606,7 +1606,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                     "right-handed-z-up": "right-handed-z-up";
                     "right-handed-y-up": "right-handed-y-up";
                 }>;
-                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
                 meshes: z.ZodNumber;
                 vertices: z.ZodNumber;
                 triangles: z.ZodNumber;
@@ -1620,7 +1620,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                     "resource-limit": "resource-limit";
                     "needs-input": "needs-input";
                 }>;
-                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId">>;
+                warningCodes: z.ZodArray<z.core.$ZodBranded<z.ZodString, "EntityId", "out">>;
             }, z.core.$strict>], "kind">;
         }, z.core.$strict>>;
     }, z.core.$strict>;
@@ -1633,10 +1633,10 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
     }, z.core.$strict>;
     benchmarks: z.ZodObject<{
         contractVersion: z.ZodLiteral<1>;
-        id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         version: z.ZodString;
         environments: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             runtime: z.ZodObject<{
                 kind: z.ZodEnum<{
                     browser: "browser";
@@ -1660,10 +1660,10 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
             }>;
             logicalCores: z.ZodNumber;
             memoryBytes: z.ZodNumber;
-            hardwareClass: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            hardwareClass: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         }, z.core.$strict>>;
         tiers: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             classification: z.ZodEnum<{
                 research: "research";
                 release: "release";
@@ -1682,7 +1682,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
                 measured: z.ZodNumber;
             }, z.core.$strict>;
             metrics: z.ZodArray<z.ZodObject<{
-                id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+                id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
                 unit: z.ZodEnum<{
                     microsecond: "microsecond";
                     byte: "byte";
@@ -1711,11 +1711,11 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
     dependencies: z.ZodObject<{
         contractVersion: z.ZodLiteral<1>;
         adapter: z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             version: z.ZodString;
         }, z.core.$strict>;
         components: z.ZodArray<z.ZodObject<{
-            id: z.core.$ZodBranded<z.ZodString, "EntityId">;
+            id: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
             name: z.ZodString;
             version: z.ZodString;
             role: z.ZodEnum<{
@@ -1744,7 +1744,7 @@ export declare const releaseEvaluationInputSchema: z.ZodObject<{
 }, z.core.$strict>;
 export type ReleaseEvaluationInput = z.infer<typeof releaseEvaluationInputSchema>;
 export declare const releaseGateResultSchema: z.ZodObject<{
-    gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+    gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
     required: z.ZodBoolean;
     passed: z.ZodBoolean;
     reasons: z.ZodArray<z.ZodString>;
@@ -1758,7 +1758,7 @@ export declare const releaseEvaluationSchema: z.ZodObject<{
     }>;
     inputReasons: z.ZodArray<z.ZodString>;
     gateResults: z.ZodArray<z.ZodObject<{
-        gateId: z.core.$ZodBranded<z.ZodString, "EntityId">;
+        gateId: z.core.$ZodBranded<z.ZodString, "EntityId", "out">;
         required: z.ZodBoolean;
         passed: z.ZodBoolean;
         reasons: z.ZodArray<z.ZodString>;

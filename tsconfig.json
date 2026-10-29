@@ -1,6 +1,6 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "capabilities", ".output", ".tanstack"],
+  "exclude": ["node_modules", "capabilities", ".output", ".tanstack", ".cache", ".toolkit"],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",

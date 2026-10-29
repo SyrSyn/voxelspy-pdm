@@ -51,7 +51,10 @@
     "theme:check": "bun scripts/theme.ts check",
     "capabilities:check": "bun scripts/capabilities-check.ts",
     "capabilities:status": "bun scripts/capabilities-status.ts",
-    "audit": "bun audit"
+    "audit": "bun audit",
+    "toolkit:prepare": "node scripts/toolkit.mjs prepare",
+    "toolkit:verify": "node scripts/toolkit.mjs verify",
+    "suite:build": "bun run toolkit:prepare && bun run build"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1143.0",
@@ -78,7 +81,9 @@
     "nitro": "3.0.260610-beta",
     "@voxelspy/contracts": "file:vendor/contracts",
     "@voxelspy/analysis": "file:vendor/analysis",
-    "@voxelspy/importers": "file:vendor/importers"
+    "@voxelspy/importers": "file:vendor/importers",
+    "@voxelspy/session-archive": "file:vendor/session-archive",
+    "occt-import-js": "0.0.23"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.5",

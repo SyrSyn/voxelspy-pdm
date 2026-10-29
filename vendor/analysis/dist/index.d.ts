@@ -23,4 +23,6 @@ export type { FlatGeometry, PlacedInstanceId, PlacedMeshId, } from "./geometry.j
 export type { AssessPrintabilityOptions, BuildVolumeCheck, BuildVolumeOptions, BuildVolumeOrientationFit, IslandCheck, IslandComponent, IslandOptions, IslandVolumeUnavailableReason, OverhangCheck, OverhangOptions, OverhangRegion, PrintabilityAssessment, PrintabilityWarning, ScaleObservation, WallThicknessCheck, WallThicknessFinding, WallThicknessOptions, } from "./printability.js";
 export { CERTIFICATION_DISCLAIMER, CERTIFICATION_METHOD_ID, CERTIFICATION_METHOD_VERSION, MAX_SIMPLIFY_INPUT_TRIANGLES, SIMPLIFY_METHOD_ID, SIMPLIFY_METHOD_VERSION, SimplifyInputError, SimplifyResourceLimitError, simplifyModel, } from "./simplify.js";
 export type { DirectionalDeviation, SimplificationCertification, SimplificationParameters, SimplificationResult, SimplifyGeometryCounts, SimplifyOptions, SimplifyReduction, SimplifyTarget, SimplifyWarning, } from "./simplify.js";
+export { SELF_INTERSECTION_LIMITS, checkSelfIntersections, } from "./self-intersection.js";
+export type { SelfIntersectionOptions, SelfIntersectionPair, SelfIntersectionResult, } from "./self-intersection.js";
 //# sourceMappingURL=index.d.ts.map
