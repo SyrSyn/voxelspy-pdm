@@ -4,7 +4,7 @@ A private local team review service for explicitly uploaded model revisions. Vox
 
 ## Scope
 
-Private workspaces with Owner, Editor and Viewer access; projects; immutable source revisions with server-verified SHA-256 and ancestry; deliberate exact-revision downloads into browser comparison; versioned review evidence and comments; retained archive/history; captured passwordless sign-in; consistent local backup/restore.
+Private workspaces with Owner, Editor and Viewer access; projects; immutable source revisions with server-verified SHA-256 and ancestry; deliberate exact-revision downloads into all eight shared browser tools; explicit immutable evidence, HTML, converted-model and comparison-session attachments; saved-session reopening with exact source bindings; versioned review evidence and comments; retained archive/history; captured passwordless sign-in; consistent local backup/restore.
 
 ## Foundation
 

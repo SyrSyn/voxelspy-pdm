@@ -1,85 +1,14 @@
 import { getStorage } from '../src/integrations/storage/storage.server'
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { createHash, randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import { boxStl, crossingStl, degenerateStl } from './fixtures/models'
+import { cuboidStep } from './fixtures/step'
+import { fixture, digest, login, createWorkspace, post, upload } from './helpers'
 
 if (process.env.PDM_TEST_ALLOW_MUTATIONS !== 'isolated-local-fixtures') throw new Error('Browser mutations require the explicitly marked isolated fixture environment.')
 
 async function objectInventory() { const result = await getStorage().listObjects({ prefix: "revisions/", limit: 1000 }); return result }
-
-const mailpit = process.env.PDM_TEST_MAILPIT_URL ?? 'http://127.0.0.1:3061'
-const fixture = `solid tetra
-facet normal 0 0 -1
-outer loop
-vertex 0 0 0
-vertex 0 10 0
-vertex 10 0 0
-endloop
-endfacet
-facet normal 0 -1 0
-outer loop
-vertex 0 0 0
-vertex 10 0 0
-vertex 0 0 10
-endloop
-endfacet
-facet normal -1 0 0
-outer loop
-vertex 0 0 0
-vertex 0 0 10
-vertex 0 10 0
-endloop
-endfacet
-facet normal 1 1 1
-outer loop
-vertex 10 0 0
-vertex 0 10 0
-vertex 0 0 10
-endloop
-endfacet
-endsolid tetra
-`
-const digest = (value: string) => createHash('sha256').update(value).digest('hex')
-async function login(page: Page, email: string) {
-  await page.goto('/app')
-  await page.getByLabel('Email address', { exact: true }).fill(email)
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const waiting = page.waitForResponse(response => response.url().includes('/api/auth/sign-in/magic-link'))
-    await page.getByRole('button', { name: 'Send sign-in link', exact: true }).click()
-    const response = await waiting
-    if (response.status() !== 429) break
-    const seconds = Math.max(1, Math.min(60, Number(response.headers()['x-retry-after'] ?? '60')))
-    await page.waitForTimeout(seconds * 1000 + 250)
-  }
-  await expect(page.getByRole('status')).toContainText('Sign-in link captured')
-  let link = ''
-  await expect.poll(async () => {
-    const list = await (await page.request.get(`${mailpit}/api/v1/messages`)).json()
-    for (const message of list.messages ?? []) {
-      if (!message.To?.some((to: { Address: string }) => to.Address === email)) continue
-      const full = await (await page.request.get(`${mailpit}/api/v1/message/${message.ID}`)).json()
-      link = String(full.Text).match(/https?:\/\/[^\s<>]+\/api\/auth\/magic-link\/verify\?[^\s<>]+/u)?.[0] ?? ''
-      if (link) break
-    }
-    return Boolean(link)
-  }).toBe(true)
-  await page.goto(link)
-  await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('Workspace is up to date')
-}
-async function createWorkspace(page: Page, name: string, slug: string) {
-  await page.getByText('Create a private workspace', { exact: true }).click()
-  await page.getByLabel('Workspace name', { exact: true }).fill(name)
-  await page.getByLabel('Workspace slug', { exact: true }).fill(slug)
-  await page.getByRole('button', { name: 'Create workspace', exact: true }).click()
-  await expect(page.getByRole('combobox', { name: 'Current workspace', exact: true })).toContainText(name)
-  await expect(page.getByRole('status')).toContainText('Workspace is up to date')
-}
-async function post(request: APIRequestContext, baseURL: string, path: string, data: unknown) {
-  return request.post(`/api/pdm/${path}`, { headers: { origin: baseURL }, data })
-}
-async function upload(request: APIRequestContext, baseURL: string, projectId: string, name: string, contents: string, key = randomUUID(), extra: Record<string, string> = {}) {
-  return request.post(`/api/pdm/revisions?projectId=${projectId}`, { headers: { origin: baseURL, 'content-type': 'application/octet-stream', 'x-model-name': encodeURIComponent(name), 'x-request-key': key, 'x-expected-digest': digest(contents), ...extra }, data: Buffer.from(contents) })
-}
 
 test('private immutable revision and review journey with owner, editor, viewer and outsider', async ({ page, browser, baseURL }, testInfo) => {
   test.setTimeout(180000)
@@ -108,6 +37,9 @@ test('private immutable revision and review journey with owner, editor, viewer a
   const candidateResponse = await page.request.post(`/api/pdm/revisions?projectId=${projectId}&parentId=${baseline.id}`, { headers: { origin: baseURL!, 'content-type': 'application/octet-stream', 'x-model-name': 'candidate.stl', 'x-request-key': candidateKey, 'x-expected-digest': digest(candidateBytes) }, data: Buffer.from(candidateBytes) })
   expect(candidateResponse.status()).toBe(201)
   const candidate = await candidateResponse.json()
+  const configuredLimit=(await(await page.request.get(`/api/pdm/state?workspaceId=${workspaceId}&projectId=${projectId}`)).json()).limits.revisionCount
+  if(configuredLimit>64)throw new Error('Quota acceptance requires an isolated fixture allowance of at most64 revisions.')
+  for(let index=2;index<configuredLimit;index++){const fill=await upload(page.request,baseURL!,projectId,`quota-${index}.stl`,fixture);expect(fill.status()).toBe(201)}
   const objectsAfterPair = await objectInventory()
   const replay = await page.request.post(`/api/pdm/revisions?projectId=${projectId}&parentId=${baseline.id}`, { headers: { origin: baseURL!, 'content-type': 'application/octet-stream', 'x-model-name': 'candidate.stl', 'x-request-key': candidateKey, 'x-expected-digest': digest(candidateBytes) }, data: Buffer.from(candidateBytes) })
   expect(replay.status()).toBe(200)
@@ -123,6 +55,7 @@ test('private immutable revision and review journey with owner, editor, viewer a
   await page.reload()
   await page.getByRole('radio', { name: `Baseline baseline.stl ${baseline.id.slice(0, 8)}`, exact: true }).check()
   await page.getByRole('radio', { name: `Candidate candidate.stl ${candidate.id.slice(0, 8)}`, exact: true }).check()
+  await page.getByText('Legacy review comparison', { exact: true }).click()
   await page.getByRole('button', { name: 'Download pair and compare locally', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Local comparison evidence', exact: true })).toBeVisible({ timeout: 60000 })
   await page.getByRole('button', { name: 'Attach review evidence', exact: true }).click()
@@ -243,6 +176,7 @@ test('embedded glTF provenance survives worker comparison and exact review attac
   await page.reload()
   await page.getByRole('radio',{name:`Baseline embedded-0.gltf ${rows[0].id.slice(0,8)}`,exact:true}).check()
   await page.getByRole('radio',{name:`Candidate embedded-1.gltf ${rows[1].id.slice(0,8)}`,exact:true}).check()
+  await page.getByText('Legacy review comparison', { exact: true }).click()
   await page.getByRole('button',{name:'Download pair and compare locally',exact:true}).click()
   await expect(page.getByRole('heading',{name:'Local comparison evidence',exact:true})).toBeVisible({timeout:60000})
   await page.getByRole('button',{name:'Attach review evidence',exact:true}).click()
@@ -267,7 +201,8 @@ test('failed database commit cleans only its newly generated object and history 
   test.setTimeout(180000)
   const {default:pg}=await import('pg')
   const operatorUrl=process.env.PDM_OPERATOR_DATABASE_URL
-  if(!operatorUrl || new URL(operatorUrl).hostname!=='127.0.0.1' || new URL(operatorUrl).port!=='55440') throw new Error('Rollback qualification requires the marked isolated local operator database.')
+  const target=new URL(baseURL!);const operatorPort=target.hostname==='127.0.0.1'&&target.port==='3070'?'55442':target.hostname==='127.0.0.1'&&target.port==='3060'?'55440':''
+  if(!operatorUrl || !operatorPort || new URL(operatorUrl).hostname!=='127.0.0.1' || new URL(operatorUrl).port!==operatorPort) throw new Error('Rollback qualification requires the marked isolated local operator database.')
   const pool=new pg.Pool({connectionString:operatorUrl})
   const id=randomUUID().slice(0,8)
   await login(page,`rollback-${id}@example.invalid`)
@@ -299,4 +234,250 @@ test('failed database commit cleans only its newly generated object and history 
   } finally { await getStorage().putObject(key,Buffer.from(fixture),{contentLength:Buffer.byteLength(fixture)}) }
   expect((await page.request.get(`/api/pdm/revisions/${revision.id}/download`)).status()).toBe(200)
   await pool.end()
+})
+
+
+test('project toolkit stages and saves all tools, reopens exact sessions and respects Viewer access', async ({ page, browser, baseURL }, testInfo) => {
+  test.setTimeout(300000)
+  const id=randomUUID().slice(0,8)
+  const requests:string[]=[];const errors:string[]=[]
+  page.on('request',request=>{if(new URL(request.url()).origin!==baseURL)requests.push(request.url())})
+  page.on('pageerror',error=>errors.push(error.message))
+  await login(page,`suite-owner-${id}@example.invalid`)
+  await createWorkspace(page,`Suite ${id}`,`suite-${id}`)
+  let workspaceId='';let inspectProject='';let inspectSource='';let inspectArtifact=''
+  for(const tool of ['compare','inspect','mesh-health','measure-section','clearance-fit','printability','file-forensics','convert']) {
+    await page.getByLabel('New project name',{exact:true}).fill(`Suite ${tool}`)
+    await page.getByRole('button',{name:'Create project',exact:true}).click()
+    await expect(page.getByRole('heading',{name:`Suite ${tool}`,exact:true})).toBeVisible()
+    const initial=await(await page.request.get('/api/pdm/state')).json();workspaceId=initial.workspaceId
+    const project=initial.projects.find((item:{name:string})=>item.name===`Suite ${tool}`)
+    const pair=tool==='compare'||tool==='clearance-fit'
+    const precise = ['measure-section','clearance-fit','printability','compare'].includes(tool)
+    const input = tool==='mesh-health'?crossingStl:tool==='printability'?boxStl([0,0,0],[100,20,20]):precise?boxStl([0,0,0],[10,10,10]):fixture
+    const source=await upload(page.request,baseURL!,project.id,'source.stl',input,randomUUID(),precise||tool==='mesh-health'?{}:{'x-source-unit':'inch'})
+    expect(source.status()).toBe(201);const first=await source.json()
+    let second:any
+    if(pair) {const result=await upload(page.request,baseURL!,project.id,'candidate.stl',tool==='clearance-fit'?boxStl([0,0,15],[10,10,25]):boxStl([0,0,0],[10.1,10,10]));expect(result.status()).toBe(201);second=await result.json()}
+    await page.reload()
+    await page.locator('.project-list button').filter({hasText:`Suite ${tool}`}).click()
+    const workspace=page.getByRole('region',{name:'Project tools',exact:true})
+    await workspace.getByLabel('Tool',{exact:true}).selectOption(tool)
+    await workspace.getByLabel(pair?'First tool source revision':'Tool source revision',{exact:true}).selectOption(first.id)
+    if(pair)await workspace.getByLabel('Second tool source revision',{exact:true}).selectOption(second.id)
+    expect(await workspace.locator('iframe').count()).toBe(0)
+    // Native keyboard activation opens the exact source boundary.
+    await workspace.getByRole('button',{name:'Open tool with selected revisions',exact:true}).focus()
+    await page.keyboard.press('Enter')
+    const frame=page.frameLocator('iframe.tool-frame')
+    await expect(frame.getByText(/Loaded exact revision/)).toBeVisible({timeout:30000})
+    await expect(workspace.getByRole('region',{name:'Exact tool source bindings',exact:true})).toContainText(first.digest)
+    const execute=tool==='compare'?'Validate and compare':tool==='inspect'||tool==='mesh-health'||tool==='file-forensics'?'Validate and inspect':tool==='measure-section'||tool==='convert'?'Load model':tool==='clearance-fit'?'Check clearance':'Assess printability'
+    if(tool==='printability') {
+      await frame.getByLabel('Check against a build volume').check()
+      for(const axis of ['x','y','z'])await frame.locator(`#printability-build-volume-${axis}`).fill('50')
+    }
+    await frame.getByRole('button',{name:execute,exact:true}).click()
+    if(tool==='clearance-fit')await expect(frame.locator('[aria-labelledby="clearance-distance-title"]')).toContainText('5 mm')
+    if(tool==='printability')await expect(frame.locator('[aria-labelledby="printability-build-volume-title"]')).toContainText('Does not fit in any axis-aligned orientation.')
+    if(tool==='file-forensics')await expect(frame.locator('[aria-labelledby="forensics-identity-title"]')).toContainText(first.digest)
+    if(tool==='measure-section') {
+      for(const point of [[0,0,0],[3,4,0]]) {
+        for(const [index,axis]of ['x','y','z'].entries())await frame.locator(`#manual-${axis}`).fill(String(point[index]))
+        await frame.getByRole('button',{name:'Snap to nearest surface point',exact:true}).click()
+      }
+      await expect(frame.locator('[aria-labelledby="measure-pending-title"]')).toContainText('5 mm')
+      await frame.getByRole('button',{name:'Keep measurement',exact:true}).click()
+      await frame.locator('#plane-offset').fill('5')
+      await frame.getByRole('button',{name:'Run section',exact:true}).click()
+      await expect(frame.locator('[aria-labelledby="section-loops-title"]')).toContainText('100 mm²')
+    }
+    if(tool==='convert') {
+      await frame.getByLabel('Format',{exact:true}).selectOption('stl-binary')
+      await frame.getByLabel('Output unit',{exact:true}).selectOption('inch')
+      await frame.getByLabel('Output up-axis',{exact:true}).selectOption('right-handed-y-up')
+    }
+    if(tool==='mesh-health'){await frame.getByRole('button',{name:'Check self-intersections',exact:true}).click();await expect(frame.locator('[aria-labelledby="self-intersection-heading"]')).toContainText('1 intersecting or contacting triangle pairs observed')}
+    if(tool==='compare') {
+      await expect(frame.getByRole('heading',{name:'Comparison workbench',exact:true})).toBeVisible()
+      await frame.locator('.review-panel > summary').click()
+      await frame.getByLabel('Annotation label',{exact:true}).fill('Exact project note')
+      await frame.getByLabel('Callout text',{exact:true}).fill('Retain this review annotation')
+      await frame.getByLabel('Start / anchor (mm)',{exact:true}).fill('0,0,0')
+      await frame.getByRole('button',{name:'Add annotation',exact:true}).click()
+      await frame.getByLabel('Annotation type',{exact:true}).selectOption('distance')
+      await frame.getByLabel('Annotation label',{exact:true}).fill('Five millimeter distance')
+      await frame.getByLabel('Start / anchor (mm)',{exact:true}).fill('0,0,0')
+      await frame.getByLabel('End point (mm)',{exact:true}).fill('3,4,0')
+      await frame.getByRole('button',{name:'Add annotation',exact:true}).click()
+      await frame.getByLabel('Saved view name',{exact:true}).fill('Project camera')
+      await frame.getByRole('button',{name:'Save named view',exact:true}).click()
+    }
+    const nativeDownload=page.waitForEvent('download')
+    await frame.getByRole('button',{name:tool==='compare'?'Save session':tool==='convert'?'Export and download':tool==='mesh-health'?'Download mesh health evidence':'Download evidence JSON',exact:true}).click()
+    await nativeDownload
+    await expect(workspace.getByRole('article',{name:'Staged local artifact',exact:true})).toBeVisible()
+    let state=await(await page.request.get(`/api/pdm/state?workspaceId=${workspaceId}&projectId=${project.id}`)).json()
+    expect(state.artifacts).toHaveLength(0)
+    await workspace.getByRole('button',{name:'Save artifact to project',exact:true}).click()
+    await expect(workspace.getByRole('button',{name:'Artifact saved',exact:true})).toBeVisible()
+    state=await(await page.request.get(`/api/pdm/state?workspaceId=${workspaceId}&projectId=${project.id}`)).json()
+    expect(state.artifacts).toHaveLength(1)
+    const artifact=state.artifacts[0]
+    expect(artifact.revisionIds).toEqual(pair?[first.id,second.id]:[first.id])
+    expect(artifact.trust).toEqual({kind:'client-submitted',computationVerified:false,sourceBindingsVerified:true})
+    const downloaded=await page.request.get(`/api/pdm/artifacts/${artifact.id}/download`)
+    expect(downloaded.status()).toBe(200)
+    expect(createHash('sha256').update(await downloaded.body()).digest('hex')).toBe(artifact.digest)
+    if(tool!=='compare'&&tool!=='convert') {const evidence=JSON.parse((await downloaded.body()).toString());expect(evidence.kind).toBe('tool-evidence');expect(evidence.sources[0].digest).toBe(first.digest);expect(evidence.sources[0].provenance.sourceResolution).toEqual({unit:precise||tool==='mesh-health'?'declared':'user',axis:'declared'});if(tool==='inspect')expect(evidence.evidence.evidence.inspection.summary.bounds.dimensionsMillimetres).toEqual([254,254,254])}
+    if(tool==='convert'){
+      expect(artifact.metadata.export).toEqual({format:'stl-binary',targetUnit:'inch',targetAxis:'right-handed-y-up'})
+      const {importModel}=await import('@voxelspy/importers')
+      const parsed=await importModel({contractVersion:1,targetModelId:'oracle.stl',format:'stl',sourceName:artifact.name,bytes:new Uint8Array(await downloaded.body()),options:{declaredUnit:'inch',declaredAxis:'right-handed-y-up'}})
+      expect(parsed.ok).toBe(true)
+      if(parsed.ok){const positions=Object.values(parsed.model.meshes)[0]!.geometry.positions;for(const axis of [0,1,2]){const values=Array.from(positions).filter((_,index)=>index%3===axis);expect(Math.min(...values)).toBeCloseTo(0,4);expect(Math.max(...values)).toBeCloseTo(254,4)}}
+      expect(state.revisions).toHaveLength(1)
+    }
+    await workspace.getByLabel(`Comment on artifact ${artifact.id.slice(0,8)}`,{exact:true}).fill(`Retained ${tool} comment`)
+    await workspace.getByRole('button',{name:'Append artifact comment',exact:true}).click()
+    await expect(workspace.getByText(`Retained ${tool} comment`,{exact:true})).toBeVisible()
+    if(tool==='compare') {
+      await page.reload()
+      await page.locator('.project-list button').filter({hasText:'Suite compare'}).click()
+      await expect(workspace.getByRole('article',{name:'Staged local artifact',exact:true})).toHaveCount(0)
+      await workspace.getByRole('button',{name:`Reopen comparison session ${artifact.id.slice(0,8)}`,exact:true}).click()
+      const reopened=page.frameLocator('iframe.tool-frame')
+      await expect(reopened.locator('.review-panel > summary')).toContainText('2 annotations',{timeout:30000})
+      await reopened.locator('.review-panel > summary').click()
+      await expect(reopened.getByRole('list',{name:'Review annotations'})).toContainText('Retain this review annotation')
+      await expect(reopened.getByRole('button',{name:'Restore view Project camera',exact:true})).toBeVisible()
+      await expect(reopened.getByRole('list',{name:'Review annotations'})).toContainText('Five millimeter distance')
+      const resave=page.waitForEvent('download')
+      await reopened.getByRole('button',{name:'Save session',exact:true}).click()
+      const resaved=await resave
+      expect(createHash('sha256').update(await readFile((await resaved.path())!)).digest('hex')).toBe(artifact.digest)
+      await workspace.getByRole('button',{name:'Save artifact to project',exact:true}).click()
+      await expect(workspace.getByRole('button',{name:'Artifact saved',exact:true})).toBeVisible()
+      const reportDownload=page.waitForEvent('download')
+      await reopened.getByRole('button',{name:'Export report',exact:true}).click();await reportDownload
+      await expect(workspace.getByRole('article',{name:'Staged local artifact',exact:true})).toContainText('report-html')
+      const reportBytes=await readFile((await (await reportDownload).path())!)
+      expect(reportBytes.toString()).toContain('Exact project note')
+      await workspace.getByRole('button',{name:'Save artifact to project',exact:true}).click()
+      await expect(workspace.getByRole('button',{name:'Artifact saved',exact:true})).toBeVisible()
+    }
+    if(tool==='inspect'){inspectProject=project.id;inspectSource=first.id;inspectArtifact=artifact.id}
+    // A real selection change immediately destroys the iframe and all staged bytes.
+    await workspace.getByLabel('Tool',{exact:true}).selectOption(tool==='inspect'?'printability':'inspect')
+    await expect(workspace.locator('iframe')).toHaveCount(0)
+    await expect(workspace.getByRole('article',{name:'Staged local artifact',exact:true})).toHaveCount(0)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  }
+  const viewerContext=await browser.newContext({baseURL});const viewer=await viewerContext.newPage()
+  await login(viewer,`suite-viewer-${id}@example.invalid`)
+  expect((await viewer.request.get(`/api/pdm/artifacts/${inspectArtifact}/download`)).status()).toBe(403)
+  await page.getByText('Members and invitations (1)',{exact:true}).click()
+  await page.getByLabel('Invite email',{exact:true}).fill(`suite-viewer-${id}@example.invalid`)
+  await page.getByRole('button',{name:'Create invitation',exact:true}).click()
+  await viewer.goto(await page.getByLabel('Private invitation link',{exact:true}).inputValue())
+  await viewer.getByRole('button',{name:'Accept invitation',exact:true}).click()
+  await viewer.locator('.project-list button').filter({hasText:'Suite inspect'}).click()
+  const viewerTools=viewer.getByRole('region',{name:'Project tools',exact:true})
+  await viewerTools.getByLabel('Tool',{exact:true}).selectOption('inspect')
+  await viewerTools.getByLabel('Tool source revision',{exact:true}).selectOption(inspectSource)
+  await viewerTools.getByRole('button',{name:'Open tool with selected revisions',exact:true}).click()
+  const viewerFrame=viewer.frameLocator('iframe.tool-frame')
+  await viewerFrame.getByRole('button',{name:'Validate and inspect',exact:true}).click()
+  const viewerDownload=viewer.waitForEvent('download')
+  await viewerFrame.getByRole('button',{name:'Download evidence JSON',exact:true}).click();await viewerDownload
+  await expect(viewerTools.getByRole('button',{name:'Save artifact to project',exact:true})).toBeDisabled()
+  expect((await post(viewer.request,baseURL!,'artifact-comments',{artifactId:inspectArtifact,text:'Forbidden viewer write'})).status()).toBe(403)
+  expect((await viewer.request.get(`/api/pdm/artifacts/${inspectArtifact}/download`)).status()).toBe(200)
+  // A current authority failure removes the active iframe and local staging.
+  await page.getByRole('button',{name:'Remove member',exact:true}).click()
+  await viewerTools.getByRole('button',{name:new RegExp(`Download saved artifact ${inspectArtifact.slice(0,8)}`)}).click()
+  await expect(viewer.locator('iframe.tool-frame')).toHaveCount(0)
+  await expect(viewer.getByRole('article',{name:'Staged local artifact',exact:true})).toHaveCount(0)
+  await expect(viewer.getByRole('alert')).toContainText('unavailable')
+  await viewerContext.close()
+  expect(requests).toEqual([]);expect(errors).toEqual([])
+  await testInfo.attach('tool-suite-summary',{body:JSON.stringify({workspaceId,inspectProject,inspectArtifact,allTools:8,exactSavedSessionReopened:true}),contentType:'application/json'})
+})
+
+
+test('project geometry oracles cover degenerate meshes, explicit conversion frames and embedded STEP offsets', async ({page,baseURL})=>{
+ test.setTimeout(300000)
+ const id=randomUUID().slice(0,8)
+ await login(page,`oracles-${id}@example.invalid`)
+ await createWorkspace(page,`Oracles ${id}`,`oracles-${id}`)
+ async function project(name:string){
+  await page.getByLabel('New project name',{exact:true}).fill(name)
+  await page.getByRole('button',{name:'Create project',exact:true}).click()
+  await expect(page.getByRole('heading',{name,exact:true})).toBeVisible()
+  const state=await(await page.request.get('/api/pdm/state')).json()
+  return {workspaceId:state.workspaceId,id:state.projects.find((item:{name:string})=>item.name===name).id,name}
+ }
+ async function open(name:string,tool:string,ids:string[]){
+  await page.reload();await page.locator('.project-list button').filter({hasText:name}).click()
+  const workspace=page.getByRole('region',{name:'Project tools',exact:true})
+  await workspace.getByLabel('Tool',{exact:true}).selectOption(tool)
+  await workspace.getByLabel(ids.length===2?'First tool source revision':'Tool source revision',{exact:true}).selectOption(ids[0]!)
+  if(ids.length===2)await workspace.getByLabel('Second tool source revision',{exact:true}).selectOption(ids[1]!)
+  await workspace.getByRole('button',{name:'Open tool with selected revisions',exact:true}).click()
+  const frame=page.frameLocator('iframe.tool-frame');await expect(frame.getByText(/Loaded exact revision/)).toBeVisible({timeout:60000})
+  return {workspace,frame}
+ }
+ async function save(workspace:ReturnType<typeof page.getByRole>){
+  await expect(workspace.getByRole('article',{name:'Staged local artifact',exact:true})).toBeVisible()
+  await workspace.getByRole('button',{name:'Save artifact to project',exact:true}).click()
+  await expect(workspace.getByRole('button',{name:'Artifact saved',exact:true})).toBeVisible()
+ }
+ const degenerate=await project('Degenerate source')
+ const badResponse=await upload(page.request,baseURL!,degenerate.id,'degenerate.stl',degenerateStl);expect(badResponse.status()).toBe(201)
+ const bad=await badResponse.json();const diagnostic=await open(degenerate.name,'mesh-health',[bad.id])
+ await diagnostic.frame.getByRole('button',{name:'Validate and inspect',exact:true}).click()
+ await diagnostic.frame.getByRole('button',{name:'Check self-intersections',exact:true}).click()
+ await expect(diagnostic.frame.locator('[aria-labelledby="self-intersection-heading"]')).toContainText('Indeterminate: degenerate-triangle')
+ let download=page.waitForEvent('download');await diagnostic.frame.getByRole('button',{name:'Download mesh health evidence',exact:true}).click();await download;await save(diagnostic.workspace)
+ for(const format of ['glb','3mf']){
+  const converted=await project(`Converted ${format}`)
+  const uploaded=await upload(page.request,baseURL!,converted.id,'offset-box.stl',boxStl([5,7,11],[15,27,41]));expect(uploaded.status()).toBe(201)
+  const revision=await uploaded.json();const current=await open(converted.name,'convert',[revision.id])
+  await current.frame.getByRole('button',{name:'Load model',exact:true}).click()
+  await current.frame.getByLabel('Format',{exact:true}).selectOption(format)
+  if(format==='3mf')await current.frame.getByLabel('Output unit',{exact:true}).selectOption('inch')
+  download=page.waitForEvent('download');await current.frame.getByRole('button',{name:'Export and download',exact:true}).click();await download;await save(current.workspace)
+  const state=await(await page.request.get(`/api/pdm/state?workspaceId=${converted.workspaceId}&projectId=${converted.id}`)).json();const artifact=state.artifacts[0]
+  expect(artifact.metadata.export).toEqual({format,targetUnit:format==='glb'?'metre':'inch',targetAxis:format==='glb'?'right-handed-y-up':'right-handed-z-up'})
+  const output=await page.request.get(`/api/pdm/artifacts/${artifact.id}/download`);expect(output.status()).toBe(200)
+  const {importModel}=await import('@voxelspy/importers')
+  const imported=await importModel({contractVersion:1,targetModelId:'oracle.converted',format,sourceName:artifact.name,bytes:new Uint8Array(await output.body())})
+  expect(imported.ok).toBe(true)
+  if(imported.ok){expect(imported.model.provenance.sourceUnit).toBe(format==='glb'?'metre':'inch');expect(imported.model.provenance.sourceAxis).toBe(format==='glb'?'right-handed-y-up':'right-handed-z-up');const mesh=Object.values(imported.model.meshes)[0]!;expect(mesh.geometry.positions.length).toBeGreaterThan(0);for(const axis of [0,1,2]){const values=Array.from(mesh.geometry.positions).filter((_,index)=>index%3===axis);expect(Math.min(...values)).toBeCloseTo([5,7,11][axis]!,4);expect(Math.max(...values)).toBeCloseTo([15,27,41][axis]!,4)}}
+ }
+ const step=await project('Embedded STEP review')
+ // Use the actual upload UI: embedded units stay read-only, default axis remains declared.
+ await page.getByText('Add an immutable revision',{exact:true}).click()
+ const source=cuboidStep({unit:'inch'})
+ await page.getByLabel('Local model file',{exact:true}).setInputFiles({name:'offset.stp',mimeType:'model/step',buffer:Buffer.from(source)})
+ await expect(page.getByLabel('Unit (embedded in STEP)',{exact:true})).toBeDisabled()
+ await expect(page.getByText('STEP retains embedded units.',{exact:false})).toBeVisible()
+ await page.getByRole('button',{name:'Upload and create revision',exact:true}).click()
+ await expect(page.getByRole('status')).toContainText('Immutable revision created',{timeout:60000})
+ let state=await(await page.request.get(`/api/pdm/state?workspaceId=${step.workspaceId}&projectId=${step.id}`)).json();const first=state.revisions[0]
+ expect(first.provenance.sourceResolution).toEqual({unit:'embedded',axis:'declared'});expect(first.provenance.sourceUnit).toBe('inch');expect(first.digest).toBe(digest(source))
+ const next=await upload(page.request,baseURL!,step.id,'offset-next.step',cuboidStep({unit:'inch',origin:[6,7,11]}));expect(next.status()).toBe(201);const second=await next.json()
+ const inspection=await open(step.name,'inspect',[first.id]);await inspection.frame.getByRole('button',{name:'Validate and inspect',exact:true}).click()
+ download=page.waitForEvent('download');await inspection.frame.getByRole('button',{name:'Download evidence JSON',exact:true}).click();const native=await download
+ const report=JSON.parse(await readFile((await native.path())!,'utf8'))
+ report.evidence.inspection.summary.bounds.dimensionsMillimetres.forEach((value:number,index:number)=>expect(value).toBeCloseTo([254,508,762][index]!,5))
+ const bounds=report.evidence.inspection.summary.bounds
+ bounds.min.forEach((value:number,index:number)=>expect(value).toBeCloseTo([127,177.8,279.4][index]!,5))
+ await save(inspection.workspace)
+ const comparison=await open(step.name,'compare',[first.id,second.id]);await comparison.frame.getByRole('button',{name:'Validate and compare',exact:true}).click()
+ await expect(comparison.frame.getByRole('heading',{name:'Comparison workbench',exact:true})).toBeVisible({timeout:60000})
+ download=page.waitForEvent('download');await comparison.frame.getByRole('button',{name:'Export report',exact:true}).click();await download;await save(comparison.workspace)
+ state=await(await page.request.get(`/api/pdm/state?workspaceId=${step.workspaceId}&projectId=${step.id}`)).json()
+ const html=state.artifacts.find((item:{kind:string})=>item.kind==='report-html');expect(html.revisionIds).toEqual([first.id,second.id]);const output=await page.request.get(`/api/pdm/artifacts/${html.id}/download`);expect(output.status()).toBe(200);expect(output.headers()['content-disposition']).toContain('attachment')
+ expect((await output.body()).toString()).toContain('offset.stp')
 })

@@ -18,6 +18,7 @@ import {
 	type StateView,
 	sourceNameSchema,
 } from "./contracts";
+import { ToolWorkspace } from "./ToolWorkspace";
 
 async function api<T>(path: string, value?: unknown): Promise<T> {
 	const response = await fetch(`/api/pdm/${path}`, {
@@ -74,6 +75,8 @@ export function PdmApp() {
 	} | null>(null);
 	const [sourceUnit, setSourceUnit] = useState("millimetre");
 	const [sourceAxis, setSourceAxis] = useState("right-handed-z-up");
+	const [unitOverride, setUnitOverride] = useState(false);
+	const [axisOverride, setAxisOverride] = useState(false);
 	const [parentId, setParentId] = useState("");
 	const [baselineId, setBaselineId] = useState("");
 	const [candidateId, setCandidateId] = useState("");
@@ -85,15 +88,19 @@ export function PdmApp() {
 	const [busy, setBusy] = useState(false);
 	const [sessionChecked, setSessionChecked] = useState(false);
 	const [inviteId, setInviteId] = useState("");
+	const [toolEpoch, setToolEpoch] = useState(0);
 	const comparison = useRef<AbortController | null>(null);
 	const selectionGeneration = useRef(0);
+	const refreshGeneration = useRef(0);
 	const fileInput = useRef<HTMLInputElement>(null);
 
 	async function refresh(nextWorkspace = workspaceId, nextProject = projectId) {
+		const generation = ++refreshGeneration.current;
 		const params = new URLSearchParams();
 		if (nextWorkspace) params.set("workspaceId", nextWorkspace);
 		if (nextProject) params.set("projectId", nextProject);
 		const result = await api<StateView>(`state?${params}`);
+		if (generation !== refreshGeneration.current) return result;
 		setState(result);
 		setWorkspaceId(result.workspaceId ?? "");
 		setProjectId(result.selectedProject?.id ?? "");
@@ -134,6 +141,7 @@ export function PdmApp() {
 		try {
 			await run();
 		} catch (reason) {
+			setToolEpoch((current) => current + 1);
 			if (!(reason instanceof DOMException && reason.name === "AbortError"))
 				setError(
 					reason instanceof Error
@@ -145,12 +153,16 @@ export function PdmApp() {
 		}
 	}
 	function clearSelection() {
+		refreshGeneration.current++;
+		setToolEpoch((current) => current + 1);
 		comparison.current?.abort();
 		comparison.current = null;
 		selectionGeneration.current++;
 		setSelectedFile(null);
 		setSourceUnit("millimetre");
 		setSourceAxis("right-handed-z-up");
+		setUnitOverride(false);
+		setAxisOverride(false);
 		setParentId("");
 		setBaselineId("");
 		setCandidateId("");
@@ -169,6 +181,8 @@ export function PdmApp() {
 		setSelectedFile(null);
 		setSourceUnit("millimetre");
 		setSourceAxis("right-handed-z-up");
+		setUnitOverride(false);
+		setAxisOverride(false);
 		setError("");
 		if (!file) return;
 		try {
@@ -206,8 +220,14 @@ export function PdmApp() {
 				"x-model-name": encodeURIComponent(selectedFile.file.name),
 				"x-request-key": selectedFile.key,
 				"x-expected-digest": selectedFile.digest,
-				...(["stl", "obj"].includes(modelFormat(selectedFile.file.name))
-					? { "x-source-unit": sourceUnit, "x-source-axis": sourceAxis }
+				...(["stl", "obj"].includes(modelFormat(selectedFile.file.name)) &&
+				unitOverride
+					? { "x-source-unit": sourceUnit }
+					: {}),
+				...(["stl", "obj", "step"].includes(
+					modelFormat(selectedFile.file.name),
+				) && axisOverride
+					? { "x-source-axis": sourceAxis }
 					: {}),
 			},
 			body: selectedFile.file,
@@ -692,17 +712,17 @@ export function PdmApp() {
 															<strong>
 																{workspace.name} / {project.name}
 															</strong>
-															. Supported model subsets: STL, OBJ, glTF, GLB and
-															3MF; up to 32 MiB / 500,000 triangles. Source
-															interpretation follows the importer and stays
-															attached to the revision.
+															. Supported model subsets: STL, OBJ, STEP/STP,
+															glTF, GLB and 3MF; up to 32 MiB / 500,000
+															triangles. Source interpretation follows the
+															importer and stays attached to the revision.
 														</p>
 														<label>
 															Local model file
 															<input
 																ref={fileInput}
 																type="file"
-																accept=".stl,.obj,.gltf,.glb,.3mf"
+																accept=".stl,.obj,.step,.stp,.gltf,.glb,.3mf"
 																disabled={busy}
 																onChange={(event) =>
 																	void selectFile(event.target.files?.[0])
@@ -710,19 +730,44 @@ export function PdmApp() {
 															/>
 														</label>
 														{selectedFile &&
-															["stl", "obj"].includes(
+															["stl", "obj", "step"].includes(
 																modelFormat(selectedFile.file.name),
 															) && (
 																<div className="actions">
+																	<p className="source-declaration">
+																		{modelFormat(selectedFile.file.name) ===
+																		"step"
+																			? "STEP retains embedded units. Its unknown source up-axis defaults to an explicit right-handed Z-up declaration. Changing up-axis records a user override."
+																			: "STL and OBJ have no embedded frame. This upload declares millimeters and right-handed Z-up unless you change a control below to record a user override."}
+																	</p>
 																	<label>
-																		Source unit
+																		{modelFormat(selectedFile.file.name) ===
+																		"step"
+																			? "Unit (embedded in STEP)"
+																			: "Source unit"}
 																		<select
-																			value={sourceUnit}
-																			disabled={busy}
-																			onChange={(event) =>
-																				setSourceUnit(event.target.value)
+																			value={
+																				modelFormat(selectedFile.file.name) ===
+																				"step"
+																					? "embedded"
+																					: sourceUnit
 																			}
+																			disabled={
+																				busy ||
+																				modelFormat(selectedFile.file.name) ===
+																					"step"
+																			}
+																			onChange={(event) => {
+																				setSourceUnit(event.target.value);
+																				setUnitOverride(true);
+																			}}
 																		>
+																			{modelFormat(selectedFile.file.name) ===
+																				"step" && (
+																				<option value="embedded">
+																					Read from file during upload
+																				</option>
+																			)}
 																			{[
 																				"micrometre",
 																				"millimetre",
@@ -742,9 +787,10 @@ export function PdmApp() {
 																		<select
 																			value={sourceAxis}
 																			disabled={busy}
-																			onChange={(event) =>
-																				setSourceAxis(event.target.value)
-																			}
+																			onChange={(event) => {
+																				setSourceAxis(event.target.value);
+																				setAxisOverride(true);
+																			}}
 																		>
 																			<option value="right-handed-z-up">
 																				Right-handed Z-up
@@ -910,7 +956,18 @@ export function PdmApp() {
 													</p>
 												)}
 											</section>
-											<section className="panel">
+											<ToolWorkspace
+												key={`${workspaceId}:${projectId}:${workspace?.role}:${project?.archivedAt ?? "active"}:${toolEpoch}`}
+												state={state}
+												editable={editable}
+												onRefresh={() => refresh()}
+												onFailure={(message) => {
+													setError(message);
+													setToolEpoch((current) => current + 1);
+												}}
+											/>
+											<details className="panel legacy-comparison">
+												<summary>Legacy review comparison</summary>
 												<h2>Compare exact revisions locally</h2>
 												<p>
 													The button deliberately downloads the selected
@@ -1069,7 +1126,7 @@ export function PdmApp() {
 														</p>
 													</div>
 												)}
-											</section>
+											</details>
 											<section className="panel">
 												<h2>Review history</h2>
 												<p>

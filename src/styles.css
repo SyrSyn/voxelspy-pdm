@@ -72,3 +72,15 @@ footer { border-top: 1px solid var(--border); color: var(--muted-foreground); pa
 .skip-link:focus { top: 10px; }
 @media (max-width: 760px) { .pdm-shell { padding: 0 12px; } .pdm-header { align-items: start; padding: 16px 0; } .pdm-header-actions { justify-content: end; gap: .5rem; } .pdm-brand { font-size: 20px; } .pdm-intro { display: block; padding-top: 20px; } .identity { text-align: left; } .pdm-grid { grid-template-columns: minmax(0, 1fr); } .project-list ul { display: flex; flex-wrap: wrap; gap: .4rem; } .project-list li { flex: 1; min-width: 120px; } .panel { padding: 13px; } .section-heading { flex-wrap: wrap; } .comparison-controls { align-items: stretch; } .comparison-controls > button { width: 100%; } .workspace-toolbar { display: grid; } .workspace-toolbar > details { min-width: 0; } form label { min-width: 100%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
+
+.tool-selectors { display: grid; grid-template-columns: minmax(150px, .7fr) repeat(2, minmax(180px, 1fr)); gap: .8rem; margin: 1rem 0; }
+.tool-status { margin: .8rem 0; padding: .6rem .8rem; background: var(--muted); border-radius: 5px; }
+.tool-bindings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; font-size: 12px; }
+.tool-bindings p { padding: .7rem; border: 1px solid var(--border); border-radius: 5px; min-width: 0; }
+.tool-frame { display: block; width: 100%; max-width: 100%; height: min(80vh, 1000px); min-height: 540px; border: 1px solid var(--border); border-radius: 6px; background: var(--background); margin: 1rem 0; }
+.staged-artifact { border: 2px solid var(--primary); padding: 1rem; margin: 1rem 0; border-radius: 6px; }
+.legacy-comparison > summary { color: var(--muted-foreground); }
+@media (max-width: 760px) { .tool-selectors { grid-template-columns: 1fr; } .tool-frame { min-height: 650px; height: 80vh; } .tool-workspace { padding: 12px; } }
+.source-declaration { flex-basis: 100%; color: var(--muted-foreground); }
+
+.review-card, .staged-artifact { overflow-wrap: anywhere; }
