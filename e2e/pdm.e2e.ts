@@ -264,6 +264,8 @@ test('project toolkit stages and saves all tools, reopens exact sessions and res
     if(pair) {const result=await upload(page.request,baseURL!,project.id,'candidate.stl',tool==='clearance-fit'?boxStl([0,0,15],[10,10,25]):boxStl([0,0,0],[10.1,10,10]));expect(result.status()).toBe(201);second=await result.json()}
     await page.reload()
     await page.locator('.project-list button').filter({hasText:`Suite ${tool}`}).click()
+    await expect(page.getByRole('heading',{name:`Suite ${tool}`,exact:true})).toBeVisible()
+    await expect(page.locator('.project-list button').filter({hasText:`Suite ${tool}`})).toHaveAttribute('aria-current','page')
     const workspace=page.getByRole('region',{name:'Project tools',exact:true})
     await workspace.getByRole('combobox',{name:'Tool',exact:true}).selectOption(tool)
     await workspace.getByRole('combobox',{name:pair?'First tool source revision':'Tool source revision',exact:true}).selectOption(first.id)
@@ -347,6 +349,8 @@ test('project toolkit stages and saves all tools, reopens exact sessions and res
     if(tool==='compare') {
       await page.reload()
       await page.locator('.project-list button').filter({hasText:'Suite compare'}).click()
+      await expect(page.getByRole('heading',{name:'Suite compare',exact:true})).toBeVisible()
+      await expect(page.locator('.project-list button').filter({hasText:'Suite compare'})).toHaveAttribute('aria-current','page')
       await expect(workspace.getByRole('article',{name:'Staged local artifact',exact:true})).toHaveCount(0)
       await workspace.getByRole('button',{name:`Reopen comparison session ${artifact.id.slice(0,8)}`,exact:true}).click()
       const reopened=page.frameLocator('iframe.tool-frame')
@@ -377,7 +381,7 @@ test('project toolkit stages and saves all tools, reopens exact sessions and res
     await expect(workspace.getByRole('article',{name:'Staged local artifact',exact:true})).toHaveCount(0)
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
   }
-  const viewerContext=await browser.newContext({baseURL,viewport:page.viewportSize()??undefined,isMobile:testInfo.project.use.isMobile,hasTouch:testInfo.project.use.hasTouch,deviceScaleFactor:testInfo.project.use.deviceScaleFactor});const viewer=await viewerContext.newPage()
+  const viewerContext=await browser.newContext({baseURL,viewport:page.viewportSize()??undefined,isMobile:testInfo.project.use.isMobile,hasTouch:testInfo.project.use.hasTouch,deviceScaleFactor:testInfo.project.use.deviceScaleFactor});const viewer=await viewerContext.newPage();viewer.setDefaultTimeout(30000)
   await login(viewer,`suite-viewer-${id}@example.invalid`)
   expect((await viewer.request.get(`/api/pdm/artifacts/${inspectArtifact}/download`)).status()).toBe(403)
   await page.getByText('Members and invitations (1)',{exact:true}).click()
@@ -386,6 +390,8 @@ test('project toolkit stages and saves all tools, reopens exact sessions and res
   await viewer.goto(await page.getByLabel('Private invitation link',{exact:true}).inputValue())
   await viewer.getByRole('button',{name:'Accept invitation',exact:true}).click()
   await viewer.locator('.project-list button').filter({hasText:'Suite inspect'}).click()
+  await expect(viewer.getByRole('heading',{name:'Suite inspect',exact:true})).toBeVisible()
+  await expect(viewer.locator('.project-list button').filter({hasText:'Suite inspect'})).toHaveAttribute('aria-current','page')
   const viewerTools=viewer.getByRole('region',{name:'Project tools',exact:true})
   await viewerTools.getByRole('combobox',{name:'Tool',exact:true}).selectOption('inspect')
   await viewerTools.getByRole('combobox',{name:'Tool source revision',exact:true}).selectOption(inspectSource)
@@ -424,6 +430,8 @@ test('project geometry oracles cover degenerate meshes, explicit conversion fram
  }
  async function open(name:string,tool:string,ids:string[]){
   await page.reload();await page.locator('.project-list button').filter({hasText:name}).click()
+  await expect(page.getByRole('heading',{name,exact:true})).toBeVisible()
+  await expect(page.locator('.project-list button').filter({hasText:name})).toHaveAttribute('aria-current','page')
   const workspace=page.getByRole('region',{name:'Project tools',exact:true})
   await workspace.getByRole('combobox',{name:'Tool',exact:true}).selectOption(tool)
   await workspace.getByRole('combobox',{name:ids.length===2?'First tool source revision':'Tool source revision',exact:true}).selectOption(ids[0]!)
