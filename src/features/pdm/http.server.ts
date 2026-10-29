@@ -23,8 +23,10 @@ import { member, organization } from "#/integrations/organizations/schema";
 import { storageConfig } from "#/integrations/storage/config.server";
 import { getStorage } from "#/integrations/storage/storage.server";
 import { auth } from "#/lib/auth";
+import { handleArtifactRoute, publicArtifact } from "./artifact-http.server";
 import { readBoundedStream } from "./bounded-stream";
 import {
+	ARTIFACT_RETENTION,
 	archiveInput,
 	canonicalJson,
 	commentInput,
@@ -39,7 +41,15 @@ import {
 	sourceNameSchema,
 } from "./contracts";
 import { pdmPolicy } from "./policy.server";
-import { comments, projects, reviews, revisions } from "./schema";
+import {
+	artifactComments,
+	artifacts,
+	comments,
+	projects,
+	reviews,
+	revisions,
+} from "./schema";
+import { importStepIsolated } from "./step-import.server";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 class HttpFailure extends Error {
@@ -177,7 +187,18 @@ async function loadState(
 		const workspaceId = search.get("workspaceId") ?? workspaces[0]?.id ?? null;
 		if (!workspaceId)
 			return {
-				limits: projectRetentionLimits(process.env),
+				limits: {
+					...projectRetentionLimits(process.env),
+					artifactCount: Math.min(
+						ARTIFACT_RETENTION.count,
+						projectRetentionLimits(process.env).revisionCount,
+					),
+					artifactBytes: Math.min(
+						ARTIFACT_RETENTION.bytes,
+						projectRetentionLimits(process.env).bytes,
+					),
+					artifactFileBytes: 192 * 1024 * 1024,
+				},
 				user: identity,
 				workspaces,
 				workspaceId,
@@ -186,6 +207,8 @@ async function loadState(
 				revisions: [],
 				reviews: [],
 				comments: [],
+				artifacts: [],
+				artifactComments: [],
 				members: [],
 				audit: [],
 			};
@@ -247,6 +270,27 @@ async function loadState(
 					.orderBy(comments.createdAt, comments.id)
 					.limit(500)
 			: [];
+		const projectArtifacts = selectedProject
+			? await tx
+					.select()
+					.from(artifacts)
+					.where(eq(artifacts.projectId, selectedProject.id))
+					.orderBy(desc(artifacts.createdAt), artifacts.id)
+					.limit(200)
+			: [];
+		const projectArtifactComments = projectArtifacts.length
+			? await tx
+					.select()
+					.from(artifactComments)
+					.where(
+						inArray(
+							artifactComments.artifactId,
+							projectArtifacts.map((value) => value.id),
+						),
+					)
+					.orderBy(artifactComments.createdAt, artifactComments.id)
+					.limit(500)
+			: [];
 		const members = await tx
 			.select({
 				id: member.id,
@@ -277,7 +321,18 @@ async function loadState(
 			.orderBy(desc(auditEvents.createdAt), auditEvents.id)
 			.limit(100);
 		return {
-			limits: projectRetentionLimits(process.env),
+			limits: {
+				...projectRetentionLimits(process.env),
+				artifactCount: Math.min(
+					ARTIFACT_RETENTION.count,
+					projectRetentionLimits(process.env).revisionCount,
+				),
+				artifactBytes: Math.min(
+					ARTIFACT_RETENTION.bytes,
+					projectRetentionLimits(process.env).bytes,
+				),
+				artifactFileBytes: 192 * 1024 * 1024,
+			},
 			user: identity,
 			workspaces,
 			workspaceId,
@@ -286,6 +341,8 @@ async function loadState(
 			revisions: projectRevisions,
 			reviews: projectReviews,
 			comments: reviewComments,
+			artifacts: projectArtifacts.map(publicArtifact),
+			artifactComments: projectArtifactComments,
 			members,
 			audit: events,
 		};
@@ -318,11 +375,19 @@ async function reconcileFailedUpload(projectId: string, key: string) {
 				.from(projects)
 				.where(eq(projects.id, projectId))
 				.for("update");
-			return (
+			const revision = (
 				await tx
 					.select({ id: revisions.id })
 					.from(revisions)
 					.where(eq(revisions.objectKey, key))
+					.limit(1)
+			)[0];
+			if (revision) return revision;
+			return (
+				await tx
+					.select({ id: artifacts.id })
+					.from(artifacts)
+					.where(eq(artifacts.objectKey, key))
 					.limit(1)
 			)[0];
 		});
@@ -360,6 +425,35 @@ export async function handlePdm(request: Request): Promise<Response> {
 			fail(403, "A same-origin request is required.");
 		if (request.method === "GET" && path === "/state")
 			return json(await loadState(userId, url.searchParams, session.user));
+		const artifactResponse = await handleArtifactRoute(
+			request,
+			userId,
+			path,
+			url,
+			{ project, audit, body, fail, json, reconcileFailedUpload },
+		);
+		if (artifactResponse) return artifactResponse;
+		const revisionMetadata = path.match(/^\/revisions\/([0-9a-f-]+)$/u);
+		if (request.method === "GET" && revisionMetadata)
+			return json(
+				await db.transaction(async (tx) => {
+					const row = (
+						await tx
+							.select()
+							.from(revisions)
+							.where(eq(revisions.id, z.uuid().parse(revisionMetadata[1])))
+							.limit(1)
+					)[0];
+					if (!row) return fail(404, "Revision not found.");
+					await project(tx, userId, row.projectId, "revision.read");
+					const {
+						objectKey: _objectKey,
+						requestKey: _requestKey,
+						...view
+					} = row;
+					return view;
+				}),
+			);
 		if (request.method === "POST" && path === "/projects") {
 			const value = projectInput.parse(await input(request));
 			return json(
@@ -452,6 +546,8 @@ export async function handlePdm(request: Request): Promise<Response> {
 						.enum(["right-handed-z-up", "right-handed-y-up"])
 						.parse(request.headers.get("x-source-axis"))
 				: null;
+			if (format === "step" && !sourceAxis)
+				fail(400, "STEP requires an explicit source axis interpretation.");
 			const check = async (tx: Tx) => {
 				const p = await project(tx, userId, projectId, "revision.write");
 				if (p.archivedAt)
@@ -550,7 +646,9 @@ export async function handlePdm(request: Request): Promise<Response> {
 				provenance: row.provenance,
 			});
 			if (preflight.previous) return json(view(preflight.previous));
-			const imported = await importModel(
+			const imported = await (format === "step"
+				? importStepIsolated
+				: importModel)(
 				importRequestSchema.parse({
 					contractVersion: 1,
 					targetModelId: `model.${randomUUID()}`,

@@ -6,6 +6,11 @@ import {
 	geometryProvenanceSchema,
 	warningSchema,
 } from "@voxelspy/contracts";
+import {
+	HOSTED_LIMITS,
+	hostedExportSchema,
+	hostedToolSchema,
+} from "@voxelspy/contracts/hosted";
 import { z } from "zod";
 
 export const MAX_MODEL_BYTES = 32 * 1024 * 1024;
@@ -17,10 +22,12 @@ export const modelFormat = (name: string) => {
 		extension === "obj" ||
 		extension === "gltf" ||
 		extension === "glb" ||
-		extension === "3mf"
+		extension === "3mf" ||
+		extension === "step" ||
+		extension === "stp"
 	)
-		return extension;
-	throw new Error("Choose an STL, OBJ, glTF, GLB or 3MF model.");
+		return extension === "stp" ? "step" : extension;
+	throw new Error("Choose an STL, OBJ, glTF, GLB, 3MF or STEP model.");
 };
 export const sourceNameSchema = z
 	.string()
@@ -131,7 +138,13 @@ export interface CommentView {
 	createdAt: string;
 }
 export interface StateView {
-	limits: { revisionCount: number; bytes: number };
+	limits: {
+		revisionCount: number;
+		bytes: number;
+		artifactCount: number;
+		artifactBytes: number;
+		artifactFileBytes: number;
+	};
 	user: { id: string; name: string; email: string };
 	workspaces: WorkspaceView[];
 	workspaceId: string | null;
@@ -140,6 +153,8 @@ export interface StateView {
 	revisions: RevisionView[];
 	reviews: ReviewView[];
 	comments: CommentView[];
+	artifacts: ArtifactView[];
+	artifactComments: ArtifactCommentView[];
 	members: { id: string; userId: string; role: string; name: string }[];
 	audit: {
 		id: string;
@@ -211,3 +226,93 @@ export const REVIEW_RETENTION = {
 	commentCount: 5000,
 	commentBytes: 8 * 1024 * 1024,
 } as const;
+
+/** Retained derivatives never become source revisions implicitly. */
+export const artifactKindSchema = z.enum([
+	"evidence-json",
+	"comparison-session",
+	"report-html",
+	"converted-model",
+]);
+export const artifactToolSchema = hostedToolSchema;
+export const artifactMetadataSchema = z
+	.object({ export: hostedExportSchema })
+	.strict();
+export const artifactInputSchema = z
+	.object({
+		requestKey: z.uuid(),
+		expectedDigest: z.string().regex(/^[a-f0-9]{64}$/u),
+		name: sourceNameSchema,
+		kind: artifactKindSchema,
+		tool: artifactToolSchema,
+		revisionIds: z
+			.array(z.uuid())
+			.min(1)
+			.max(2)
+			.refine((ids) => new Set(ids).size === ids.length),
+		metadata: artifactMetadataSchema.optional(),
+	})
+	.strict()
+	.superRefine((value, ctx) => {
+		const pair = value.tool === "compare" || value.tool === "clearance-fit";
+		if (value.revisionIds.length !== (pair ? 2 : 1))
+			ctx.addIssue({
+				code: "custom",
+				message: "The tool requires its exact ordered source revision set.",
+			});
+		if (
+			(value.kind === "converted-model") !== (value.metadata !== undefined) ||
+			(value.kind === "converted-model" && value.tool !== "convert") ||
+			((value.kind === "comparison-session" || value.kind === "report-html") &&
+				value.tool !== "compare")
+		)
+			ctx.addIssue({
+				code: "custom",
+				message: "Artifact kind, tool and explicit export metadata disagree.",
+			});
+	});
+export type ArtifactInput = z.infer<typeof artifactInputSchema>;
+export const ARTIFACT_FILE_LIMITS = {
+	"evidence-json": HOSTED_LIMITS.evidenceBytes,
+	"report-html": HOSTED_LIMITS.reportBytes,
+	"converted-model": HOSTED_LIMITS.convertedBytes,
+	"comparison-session": HOSTED_LIMITS.sessionBytes,
+} as const;
+export const ARTIFACT_RETENTION = {
+	count: 1000,
+	bytes: 1024 * 1024 * 1024,
+	commentCount: 5000,
+	commentBytes: 8 * 1024 * 1024,
+} as const;
+export const ARTIFACT_TRUST = {
+	kind: "client-submitted",
+	computationVerified: false,
+	sourceBindingsVerified: true,
+} as const;
+export const artifactCommentInput = z
+	.object({ artifactId: z.uuid(), text: z.string().trim().min(1).max(8000) })
+	.strict();
+export interface ArtifactView {
+	id: string;
+	projectId: string;
+	requestKey: string;
+	revisionIds: string[];
+	kind: z.infer<typeof artifactKindSchema>;
+	tool: z.infer<typeof artifactToolSchema>;
+	schemaVersion: 1;
+	name: string;
+	mime: string;
+	sizeBytes: number;
+	digest: string;
+	metadata: Record<string, unknown>;
+	trust: typeof ARTIFACT_TRUST;
+	createdBy: string;
+	createdAt: string;
+}
+export interface ArtifactCommentView {
+	id: string;
+	artifactId: string;
+	text: string;
+	createdBy: string;
+	createdAt: string;
+}

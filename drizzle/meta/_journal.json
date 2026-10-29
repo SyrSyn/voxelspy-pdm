@@ -29,6 +29,13 @@
       "when": 1793161579665,
       "tag": "0003_stiff_lyja",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793238015516,
+      "tag": "0004_tool_artifacts",
+      "breakpoints": true
     }
   ]
 }

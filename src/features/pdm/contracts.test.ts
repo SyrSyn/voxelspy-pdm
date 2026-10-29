@@ -15,9 +15,11 @@ describe("private revision input and retained history bounds", () => {
 			"part.gltf",
 			"part.glb",
 			"part.3mf",
+			"part.step",
+			"part.stp",
 		])
 			expect(modelFormat(name)).toBeTruthy();
-		for (const name of ["run.js", "part.step", "source.zip"])
+		for (const name of ["run.js", "source.zip"])
 			expect(() => modelFormat(name)).toThrow();
 		for (const name of [
 			"../part.stl",

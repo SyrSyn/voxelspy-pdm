@@ -10,6 +10,8 @@ const actions = [
 	"revision.write",
 	"review.read",
 	"review.write",
+	"artifact.read",
+	"artifact.write",
 ];
 export const pdmPolicy = defineAuthorization(
 	{

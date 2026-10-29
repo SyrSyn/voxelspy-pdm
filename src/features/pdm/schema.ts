@@ -108,3 +108,56 @@ export const comments = pgTable(
 	},
 	(t) => [index("pdm_comment_review_idx").on(t.reviewId, t.createdAt, t.id)],
 );
+
+export const artifacts = pgTable(
+	"pdm_artifact",
+	{
+		id: uuid("id").primaryKey(),
+		projectId: uuid("project_id")
+			.notNull()
+			.references(() => projects.id),
+		requestKey: uuid("request_key").notNull(),
+		revisionIds: jsonb("revision_ids").$type<string[]>().notNull(),
+		kind: text("kind").notNull(),
+		tool: text("tool").notNull(),
+		schemaVersion: integer("schema_version").notNull(),
+		name: text("name").notNull(),
+		mime: text("mime").notNull(),
+		sizeBytes: integer("size_bytes").notNull(),
+		digest: text("digest").notNull(),
+		metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull(),
+		trust: jsonb("trust").notNull(),
+		objectKey: text("object_key").notNull().unique(),
+		createdBy: text("created_by").notNull(),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		uniqueIndex("pdm_artifact_request_idx").on(t.projectId, t.requestKey),
+		index("pdm_artifact_project_idx").on(t.projectId, t.createdAt, t.id),
+		check(
+			"pdm_artifact_size_check",
+			sql`${t.sizeBytes} > 0 AND ${t.sizeBytes} <= 201326592`,
+		),
+		check("pdm_artifact_version_check", sql`${t.schemaVersion}=1`),
+		check("pdm_artifact_digest_check", sql`${t.digest} ~ '^[a-f0-9]{64}$'`),
+	],
+);
+export const artifactComments = pgTable(
+	"pdm_artifact_comment",
+	{
+		id: uuid("id").primaryKey(),
+		artifactId: uuid("artifact_id")
+			.notNull()
+			.references(() => artifacts.id),
+		text: text("text").notNull(),
+		createdBy: text("created_by").notNull(),
+		createdAt: timestamp("created_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+	},
+	(t) => [
+		index("pdm_artifact_comment_idx").on(t.artifactId, t.createdAt, t.id),
+	],
+);

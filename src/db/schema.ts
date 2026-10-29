@@ -104,7 +104,14 @@ export const verification = pgTable(
 	(table) => [index("verification_identifier_idx").on(table.identifier)],
 );
 
-export { comments, projects, reviews, revisions } from "../features/pdm/schema";
+export {
+	artifactComments,
+	artifacts,
+	comments,
+	projects,
+	reviews,
+	revisions,
+} from "../features/pdm/schema";
 export { auditEvents } from "../integrations/audit-log/schema";
 export { authorizationAssignments } from "../integrations/authorization/schema";
 export {
