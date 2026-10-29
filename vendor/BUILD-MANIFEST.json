@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "toolkitBaseCommit": "d7d67e0d285804bc089e6b2bbcd0edcb7f448da3",
+  "toolkitBaseCommit": "8f79ca42b25fb76db8ff8ffca89fd4582e535bd3",
   "sourcePackagesUnmodified": true,
   "files": {
     "vendor/contracts/LICENSE": "b6a1c3695e5413f55a3080c40e9f76ffd8f33ec842579b84f88b430928967412",
