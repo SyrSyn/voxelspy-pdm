@@ -18,6 +18,7 @@ import {
 	type StateView,
 	sourceNameSchema,
 } from "./contracts";
+import type { SignInOptions } from "./sign-in.functions";
 import { ToolWorkspace } from "./ToolWorkspace";
 
 async function api<T>(path: string, value?: unknown): Promise<T> {
@@ -57,7 +58,12 @@ function downloadEvidence(evidence: ReviewEvidence) {
 	setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function PdmApp() {
+function signInCallback() {
+	const invite = new URLSearchParams(location.search).get("invite");
+	return invite ? `/app?${new URLSearchParams({ invite })}` : "/app";
+}
+
+export function PdmApp({ signIn }: { signIn: SignInOptions }) {
 	const [state, setState] = useState<StateView | null>(null);
 	const [workspaceId, setWorkspaceId] = useState("");
 	const [projectId, setProjectId] = useState("");
@@ -122,7 +128,7 @@ export function PdmApp() {
 					setProjectId(initial.selectedProject?.id ?? "");
 					setStatus("Workspace is up to date.");
 					setInviteId(new URLSearchParams(location.search).get("invite") ?? "");
-				} else setStatus("Sign in with a private, captured magic link.");
+				} else setStatus("Sign in to your private workspace.");
 			})
 			.catch(() => {
 				if (mounted) {
@@ -339,48 +345,83 @@ export function PdmApp() {
 				{!state ? (
 					<section className="panel login-panel">
 						<h2>Passwordless sign-in</h2>
-						<p>
-							Magic links are captured by the private local inbox. No password
-							is created and no external mail is sent.
-						</p>
-						<form
-							onSubmit={(event) => {
-								event.preventDefault();
-								void action(async () => {
-									const result = await authClient.signIn.magicLink({
-										email,
-										callbackURL: "/app",
-									});
-									if (result.error)
-										throw new Error(
-											result.error.message ||
-												"Sign-in or workspace operation was refused. Please wait and try again.",
-										);
-									setStatus(
-										"Sign-in link captured in the private inbox. Open it to continue.",
-									);
-								});
-							}}
-						>
-							<label>
-								Email address
-								<input
-									name="email"
-									autoComplete="email"
-									type="email"
-									value={email}
-									onChange={(event) => setEmail(event.target.value)}
-									required
-								/>
-							</label>
-							<button
-								className="primary"
-								type="submit"
-								disabled={busy || !sessionChecked}
-							>
-								Send sign-in link
-							</button>
-						</form>
+						{signIn.magicLink && (
+							<>
+								<p>
+									{signIn.capturedEmail
+										? "Open your sign-in link in the private local inbox."
+										: "Enter your email address to request a sign-in link."}
+								</p>
+								<form
+									onSubmit={(event) => {
+										event.preventDefault();
+										void action(async () => {
+											const result = await authClient.signIn.magicLink({
+												email,
+												callbackURL: signInCallback(),
+											});
+											if (result.error)
+												throw new Error(
+													result.error.message ||
+														"Sign-in or workspace operation was refused. Please wait and try again.",
+												);
+											setStatus(
+												signIn.capturedEmail
+													? "Sign-in link captured in the private inbox. Open it to continue."
+													: "Check your email for the sign-in link.",
+											);
+										});
+									}}
+								>
+									<label>
+										Email address
+										<input
+											name="email"
+											autoComplete="email"
+											type="email"
+											value={email}
+											onChange={(event) => setEmail(event.target.value)}
+											required
+										/>
+									</label>
+									<button
+										className="primary"
+										type="submit"
+										disabled={busy || !sessionChecked}
+									>
+										Send sign-in link
+									</button>
+								</form>
+							</>
+						)}
+						{(["oidc", "github"] as const).map((provider) =>
+							signIn[provider] ? (
+								<button
+									key={provider}
+									type="button"
+									disabled={busy || !sessionChecked}
+									onClick={() => {
+										void action(async () => {
+											const result = await authClient.signIn.social({
+												provider,
+												callbackURL: signInCallback(),
+											});
+											if (result.error)
+												throw new Error(
+													"Sign-in could not start. Try again or contact your administrator.",
+												);
+										});
+									}}
+								>
+									{provider === "oidc"
+										? "Continue with your identity provider"
+										: "Continue with GitHub"}
+								</button>
+							) : null,
+						)}
+						{!signIn.magicLink && !signIn.oidc && !signIn.github && (
+							<p>Ask your administrator to configure a sign-in method.</p>
+						)}
 					</section>
 				) : (
 					<>

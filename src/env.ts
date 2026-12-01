@@ -46,6 +46,7 @@ export function serverSchemaFor(nodeEnv: string | undefined) {
 		OIDC_DISCOVERY_URL: optionalUrl,
 		OIDC_CLIENT_ID: optionalString,
 		OIDC_CLIENT_SECRET: optionalString,
+		PDM_MAGIC_LINK_DELIVERY: z.enum(["capture", "email"]).optional(),
 		MAGIC_LINK_ENABLED: z.enum(["true", "false"]).default("false"),
 		NODE_ENV: z
 			.enum(["development", "test", "production"])

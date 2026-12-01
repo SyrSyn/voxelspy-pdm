@@ -70,6 +70,7 @@ The toolkit is fetched and built from its reviewed source pin at build time;
 application startup does not download code.
 
 - [First install and first review](docs/usage/getting-started.md)
+- [Private HTTPS pilot and sign-in configuration](docs/usage/private-https.md)
 - [Backup, isolated restore, quotas and toolkit updates](docs/usage/operations.md)
 - [Shared engine provenance](vendor/PROVENANCE.md)
 - [Contributor guidance](AGENTS.md)
