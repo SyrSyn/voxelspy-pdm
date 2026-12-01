@@ -4,7 +4,8 @@ import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:f
 import { openSync, closeSync, existsSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { validateBackupEndpoints } from '../src/features/pdm/backup-topology'
+import { isLocalBackupStack, validateBackupEndpoints } from '../src/features/pdm/backup-topology'
+import { preparePortableImage, sealBackup, withPortableBackup } from './lib/pdm-portable-recovery'
 
 process.umask(0o077)
 
@@ -32,9 +33,10 @@ function environment(text: string) {
 }
 async function saveEnvironment(path: string, values: Record<string,string>) { await writeFile(path,Object.entries(values).map(([k,v])=>`${k}=${v}`).join('\n')+'\n',{mode:0o600}); await chmod(path,0o600) }
 function compose(stack: string, args: string[], input?: Buffer) { return run('docker',['compose','-f',join(stack,'compose.yaml'),...args],input) }
-async function marker(stack: string) { const value=JSON.parse(await readFile(join(stack,'installation.json'),'utf8')) as { id: string; name: string }; if(!/^[0-9a-f-]{36}$/u.test(value.id) || !/^voxelspy-pdm(?:-restore-[a-z0-9-]+|-suite-check)?$/u.test(value.name) || basename(stack)!==value.name) throw new Error('The stack installation marker is invalid.'); return value }
+async function marker(stack: string) { const value=JSON.parse(await readFile(join(stack,'installation.json'),'utf8')) as { id: string; name: string }; if(!/^[0-9a-f-]{36}$/u.test(value.id) || !isLocalBackupStack(value.name) || basename(stack)!==value.name) throw new Error('The stack installation marker is invalid.'); return value }
 function safeArchive(file: string, allowed?: Set<string>) {
   const names=run('tar',['-tf',file]).split('\n')
+  if(allowed && (names.length!==allowed.size || new Set(names).size!==allowed.size)) throw new Error('Backup archive must contain each required member exactly once.')
   for(const entry of names) { const name=entry.replace(/^\.\//u,''); if(name==='' || name==='.') continue; if(name.startsWith('/') || name.split('/').includes('..') || !/^[A-Za-z0-9._/-]+$/u.test(name) || (allowed && !allowed.has(name))) throw new Error('Unsafe or unexpected backup archive member.') }
   for(const entry of run('tar',['-tvf',file]).split('\n')) if(!entry.startsWith('-') && !entry.startsWith('d')) throw new Error('Backup archives may contain only ordinary files and directories.')
 }
@@ -96,15 +98,32 @@ async function verify(bundle: string, temporary: string): Promise<Manifest> {
   safeArchive(join(temporary,'objects.tar')); safeArchive(join(temporary,'reconciliation.tar'))
   return manifest
 }
-async function restore(bundle: string, stack: string, ports: number[]) {
+function validateRestoreTarget(stack: string, ports: number[]) {
   const name=basename(stack)
   if(!/^voxelspy-pdm-restore-[a-z0-9-]+$/u.test(name) || existsSync(stack)) throw new Error('Restore requires a new, explicitly named isolated restore stack directory.')
   if(ports.length!==5 || new Set(ports).size!==5 || ports.some(port=>!Number.isSafeInteger(port)||port<1024||port>65535)) throw new Error('Specify five distinct review, database, storage, inbox and SMTP ports.')
+  return name
+}
+function guardRestoreResources(name: string) {
+  run('docker',['info','--format','{{.ServerVersion}}'])
+  const resources = [
+    ['container', name],
+    ...['postgres','storage','mailpit','worker','migrate','jobs-migrate'].map(suffix => ['container', `${name}-${suffix}`]),
+    ...['postgres','objects','storage-logs','mailpit'].map(suffix => ['volume', `${name}-${suffix}`]),
+    ['network', name],
+  ]
+  for(const [kind,resource] of resources) {
+    const check=spawnSync('docker',[kind!,'inspect',resource!],{stdio:'ignore'})
+    if(check.status!==1) throw new Error('A restore target resource already exists or its identity could not be checked.')
+  }
+}
+async function restore(bundle: string, stack: string, ports: number[]) {
+  const name=validateRestoreTarget(stack,ports)
   const temporary=await mkdtemp(join(dirname(bundle),'.pdm-restore-')); await chmod(temporary,0o700)
   try {
     const manifest=await verify(bundle,temporary)
     if(run('docker',['image','inspect',manifest.retainedImage,'--format','{{.Id}}'])!==manifest.appImageId) throw new Error('The retained exact application image is unavailable.')
-    for(const suffix of ['postgres','objects','storage-logs','mailpit']) { const check=spawnSync('docker',['volume','inspect',`${name}-${suffix}`]); if(check.status===0) throw new Error('A restore target volume already exists; refusing to overwrite it.') }
+    guardRestoreResources(name)
     await mkdir(join(stack,'private/reconciliation'),{recursive:true,mode:0o700})
     const sourceEnv=environment(await readFile(join(temporary,'.env'),'utf8')); const sourceRuntime=environment(await readFile(join(temporary,'.runtime.env'),'utf8'))
     const runtimeKeys=['NODE_ENV','DATABASE_URL','BETTER_AUTH_SECRET','APP_BASE_URL','MAGIC_LINK_ENABLED','SMTP_HOST','SMTP_PORT','SMTP_SECURITY','EMAIL_FROM_ADDRESS','EMAIL_FROM_NAME','STORAGE_BUCKET','STORAGE_REGION','STORAGE_ENDPOINT','STORAGE_ACCESS_KEY_ID','STORAGE_SECRET_ACCESS_KEY','STORAGE_FORCE_PATH_STYLE','STORAGE_KEY_PREFIX','PDM_RECONCILIATION_DIR','OPS_ADMIN_USER_IDS','PGBOSS_SCHEMA','PGBOSS_USE_LISTEN_NOTIFY','PDM_PROJECT_REVISION_LIMIT','PDM_PROJECT_BYTE_LIMIT','PDM_INSTALLATION_ID','ORGANIZATIONS_CREATION_LIMIT','ORGANIZATIONS_MEMBERSHIP_LIMIT','ORGANIZATIONS_INVITATION_LIMIT','ORGANIZATIONS_INVITATION_TTL_SECONDS']
@@ -152,5 +171,19 @@ try {
   if(command==='create' && first && second) await create(resolve(first),resolve(second))
   else if(command==='verify' && first) { const temporary=await mkdtemp(join(dirname(resolve(first)),'.pdm-verify-')); try {const manifest=await verify(resolve(first),temporary); console.log(JSON.stringify({status:'verified',counts:manifest.counts}))} finally {await rm(temporary,{recursive:true,force:true})} }
   else if(command==='restore' && first && second) await restore(resolve(first),resolve(second),remaining.map(Number))
-  else throw new Error('Usage: bun scripts/pdm-backup.ts create STACK BUNDLE | verify BUNDLE | restore BUNDLE NEW_RESTORE_STACK APP_PORT DB_PORT STORAGE_PORT INBOX_PORT SMTP_PORT')
+  else if(command==='seal' && first && second && remaining.length===1) {
+    const sha256=await sealBackup(resolve(first),resolve(second),resolve(remaining[0]!),verify)
+    console.log(JSON.stringify({status:'portable-sealed',sha256}))
+  }
+  else if(command==='restore-portable' && first && second && remaining.length===7) {
+    const [digest,target,...portArgs]=remaining
+    const stack=resolve(target!), ports=portArgs.map(Number)
+    const name=validateRestoreTarget(stack,ports)
+    await withPortableBackup(resolve(first),resolve(second),digest!,verify,async(bundle,backup)=>{
+      guardRestoreResources(name)
+      await preparePortableImage(bundle,backup)
+      await restore(bundle,stack,ports)
+    })
+  }
+  else throw new Error('Usage: bun scripts/pdm-backup.ts create STACK BUNDLE | verify BUNDLE | restore BUNDLE NEW_RESTORE_STACK APP_PORT DB_PORT STORAGE_PORT INBOX_PORT SMTP_PORT | seal BUNDLE RECIPIENT_PUBLIC_KEY ENCRYPTED_OUTPUT | restore-portable ENCRYPTED_BUNDLE GPG_HOME EXPECTED_SHA256 NEW_RESTORE_STACK APP_PORT DB_PORT STORAGE_PORT INBOX_PORT SMTP_PORT')
 } catch(error) { console.error(error instanceof Error ? error.message : 'Backup operation failed.'); process.exitCode=1 }

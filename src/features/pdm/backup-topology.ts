@@ -1,3 +1,9 @@
+export function isLocalBackupStack(name: string): boolean {
+	return /^voxelspy-pdm(?:-restore-[a-z0-9-]+|-(?:suite|roadmap)-check)?$/u.test(
+		name,
+	);
+}
+
 /** Endpoint checks complement the backup operator's container, volume and network fences. */
 export function validateBackupEndpoints(
 	name: string,
@@ -8,8 +14,7 @@ export function validateBackupEndpoints(
 			"Backup supports only the approved isolated local database, private storage and captured SMTP topology.",
 		);
 	};
-	if (!/^voxelspy-pdm(?:-restore-[a-z0-9-]+|-suite-check)?$/u.test(name))
-		refuse();
+	if (!isLocalBackupStack(name)) refuse();
 	let database: URL | undefined;
 	try {
 		database = new URL(runtime.DATABASE_URL ?? "");

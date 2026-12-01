@@ -16,6 +16,7 @@ describe("backup local endpoint topology", () => {
 		for (const installation of [
 			"voxelspy-pdm",
 			name,
+			"voxelspy-pdm-roadmap-check",
 			"voxelspy-pdm-restore-check",
 		]) {
 			// Mixed aliases are valid on the same already-validated private network.
