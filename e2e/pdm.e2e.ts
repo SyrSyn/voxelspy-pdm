@@ -282,7 +282,10 @@ test('project toolkit stages and saves all tools, reopens exact sessions and res
       for(const axis of ['x','y','z'])await frame.locator(`#printability-build-volume-${axis}`).fill('50')
     }
     await frame.getByRole('button',{name:execute,exact:true}).click()
-    if(tool==='clearance-fit')await expect(frame.locator('[aria-labelledby="clearance-distance-title"]')).toContainText('5 mm')
+    if(tool==='clearance-fit'){
+      await expect(frame.locator('[aria-labelledby="clearance-distance-title"]')).toContainText('5 mm')
+      await expect(frame.getByRole('note',{name:'Clearance from sampling bound'})).toContainText('Insufficient evidence for the requested clearance')
+    }
     if(tool==='printability')await expect(frame.locator('[aria-labelledby="printability-build-volume-title"]')).toContainText('Does not fit in any axis-aligned orientation.')
     if(tool==='file-forensics')await expect(frame.locator('[aria-labelledby="forensics-identity-title"]')).toContainText(first.digest)
     if(tool==='measure-section') {
@@ -334,6 +337,13 @@ test('project toolkit stages and saves all tools, reopens exact sessions and res
     expect(downloaded.status()).toBe(200)
     expect(createHash('sha256').update(await downloaded.body()).digest('hex')).toBe(artifact.digest)
     if(tool!=='compare'&&tool!=='convert') {const evidence=JSON.parse((await downloaded.body()).toString());expect(evidence.kind).toBe('tool-evidence');expect(evidence.sources[0].digest).toBe(first.digest);expect(evidence.sources[0].provenance.sourceResolution).toEqual({unit:precise||tool==='mesh-health'?'declared':'user',axis:'declared'});if(tool==='inspect')expect(evidence.evidence.evidence.inspection.summary.bounds.dimensionsMillimetres).toEqual([254,254,254])}
+    if(tool==='clearance-fit'){
+      const { evidence: hosted } = await downloaded.json()
+      expect(hosted.evidence).toMatchObject({
+        result: { state: 'clear', minimumDistanceMillimetres: 5 },
+        clearanceBound: { outcome: 'insufficient-evidence', lowerEstimateMillimetres: 0 },
+      })
+    }
     if(tool==='convert'){
       expect(artifact.metadata.export).toEqual({format:'stl-binary',targetUnit:'inch',targetAxis:'right-handed-y-up'})
       const {importModel,IMPORTER_SAFETY_LIMITS}=await import('@voxelspy/importers')
