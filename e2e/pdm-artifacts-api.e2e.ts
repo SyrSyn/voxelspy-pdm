@@ -23,7 +23,7 @@ async function sessionBytes(revisions:Revision[], originals:Uint8Array[]) {
 
 test("direct artifact API preserves exact bindings, private authority, replay, quota and archived history",async({page,browser,baseURL},info)=>{
  test.setTimeout(180000);
- if(baseURL!=="http://127.0.0.1:3070") throw Error("Wrong isolated fixture origin");
+ if(!baseURL || baseURL!==process.env.PDM_TEST_URL) throw Error("Wrong isolated fixture origin");
  const suffix=randomUUID().slice(0,8),origin=baseURL;
  await login(page,`artifact-api-${suffix}@example.invalid`);
  const authPost=(path:string,data:unknown)=>page.request.post(`/api/auth/${path}`,{headers:{origin},data});
