@@ -12,6 +12,7 @@ export { NumericRangeExceededError } from "./spatial-index.js";
 export { summarizeModelComparison, summarizeModelGeometry } from "./summary.js";
 export { DEFAULT_MAX_MESH_BREAKDOWN_ENTRIES, DEFAULT_MAX_TOPOLOGY_EXAMPLES, InspectionResourceLimitError, MAX_MESH_BREAKDOWN_ENTRIES, MAX_TOPOLOGY_EXAMPLES, inspectModel, } from "./inspect.js";
 export { DEFAULT_MAX_BOUNDARY_LOOPS, DEFAULT_MAX_BOUNDARY_LOOP_POINTS, DEFAULT_MAX_ISSUE_ITEMS, MAX_BOUNDARY_LOOPS, MAX_BOUNDARY_LOOP_POINTS, MAX_ISSUE_ITEMS, diagnoseMeshHealth, } from "./diagnose.js";
+export { assessClearanceBound } from "./clearance-bound.js";
 export { CLEARANCE_METHOD_ID, CLEARANCE_METHOD_VERSION, DEFAULT_MAX_INTERFERING_TRIANGLE_PAIRS, DEFAULT_MAX_TIGHT_REGIONS, MAX_INTERFERING_TRIANGLE_PAIRS, MAX_TIGHT_REGIONS, checkClearance, } from "./clearance.js";
 export { AlignmentGeometryError, AlignmentInputError, AlignmentResourceLimitError, DEFAULT_ICP_CONVERGENCE_TOLERANCE_MILLIMETRES, DEFAULT_MAX_ICP_ITERATIONS, MAX_CORRESPONDENCES, MAX_ICP_CONVERGENCE_TOLERANCE_MILLIMETRES, MAX_ICP_ITERATIONS, MIN_CORRESPONDENCES, POOR_FIT_RESIDUAL_RATIO, estimateAlignment, } from "./alignment.js";
 export { DEFAULT_SNAP_TOLERANCE_MILLIMETRES, MAX_SNAP_TOLERANCE_MILLIMETRES, MeasurementInputError, MeasurementResourceLimitError, measureOnModel, } from "./measure.js";

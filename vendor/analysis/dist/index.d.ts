@@ -8,6 +8,7 @@ export type { InspectOptions, InspectionResult, MeshBreakdown, MeshBreakdownEntr
 export { DEFAULT_MAX_BOUNDARY_LOOPS, DEFAULT_MAX_BOUNDARY_LOOP_POINTS, DEFAULT_MAX_ISSUE_ITEMS, MAX_BOUNDARY_LOOPS, MAX_BOUNDARY_LOOP_POINTS, MAX_ISSUE_ITEMS, diagnoseMeshHealth, } from "./diagnose.js";
 export type { BoundaryLoop, BoundaryLoopSet, DegenerateTriangleSet, EdgeSegmentSet, MeshHealthDiagnosis, MeshHealthOptions, } from "./diagnose.js";
 export type { TopologyDegenerateTriangle, TopologyEdgeSegment, } from "./summary.js";
+export { assessClearanceBound } from "./clearance-bound.js";
 export { CLEARANCE_METHOD_ID, CLEARANCE_METHOD_VERSION, DEFAULT_MAX_INTERFERING_TRIANGLE_PAIRS, DEFAULT_MAX_TIGHT_REGIONS, MAX_INTERFERING_TRIANGLE_PAIRS, MAX_TIGHT_REGIONS, checkClearance, } from "./clearance.js";
 export type { CheckClearanceInput, CheckClearanceOptions, ClearanceCheckComplete, ClearanceCheckIndeterminate, ClearanceCheckResult, ClearanceInterference, ClearanceInterferenceVolume, ClearancePart, ClearancePlacement, ClearanceState, ClearanceTightRegion, ClearanceTightRegionSet, ClearanceTrianglePair, ClearanceWarning, ClosestPointPair, } from "./clearance.js";
 export { AlignmentGeometryError, AlignmentInputError, AlignmentResourceLimitError, DEFAULT_ICP_CONVERGENCE_TOLERANCE_MILLIMETRES, DEFAULT_MAX_ICP_ITERATIONS, MAX_CORRESPONDENCES, MAX_ICP_CONVERGENCE_TOLERANCE_MILLIMETRES, MAX_ICP_ITERATIONS, MIN_CORRESPONDENCES, POOR_FIT_RESIDUAL_RATIO, estimateAlignment, } from "./alignment.js";
