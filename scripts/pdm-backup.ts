@@ -68,6 +68,7 @@ async function create(stack: string, output: string) {
     capture('docker',['cp',`${install.name}-storage:/data/.`,'-'],join(temporary,'objects.tar'))
     for(const file of ['.env','.runtime.env','compose.yaml']) { await copyFile(join(stack,file),join(temporary,file)); await chmod(join(temporary,file),0o600) }
     await copyFile(join(stack,'installation.json'),join(temporary,'installation.json'))
+    await mkdir(stack,{mode:0o700})
     await mkdir(join(stack,'private/reconciliation'),{recursive:true,mode:0o700})
     capture('tar',['-cf',join(temporary,'reconciliation.tar'),'-C',join(stack,'private/reconciliation'),'.'],join(temporary,'tar-operation.log'))
     await rm(join(temporary,'tar-operation.log'))
@@ -124,6 +125,7 @@ async function restore(bundle: string, stack: string, ports: number[]) {
     const manifest=await verify(bundle,temporary)
     if(run('docker',['image','inspect',manifest.retainedImage,'--format','{{.Id}}'])!==manifest.appImageId) throw new Error('The retained exact application image is unavailable.')
     guardRestoreResources(name)
+    await mkdir(stack,{mode:0o700})
     await mkdir(join(stack,'private/reconciliation'),{recursive:true,mode:0o700})
     const sourceEnv=environment(await readFile(join(temporary,'.env'),'utf8')); const sourceRuntime=environment(await readFile(join(temporary,'.runtime.env'),'utf8'))
     const runtimeKeys=['NODE_ENV','DATABASE_URL','BETTER_AUTH_SECRET','APP_BASE_URL','MAGIC_LINK_ENABLED','SMTP_HOST','SMTP_PORT','SMTP_SECURITY','EMAIL_FROM_ADDRESS','EMAIL_FROM_NAME','STORAGE_BUCKET','STORAGE_REGION','STORAGE_ENDPOINT','STORAGE_ACCESS_KEY_ID','STORAGE_SECRET_ACCESS_KEY','STORAGE_FORCE_PATH_STYLE','STORAGE_KEY_PREFIX','PDM_RECONCILIATION_DIR','OPS_ADMIN_USER_IDS','PGBOSS_SCHEMA','PGBOSS_USE_LISTEN_NOTIFY','PDM_PROJECT_REVISION_LIMIT','PDM_PROJECT_BYTE_LIMIT','PDM_INSTALLATION_ID','ORGANIZATIONS_CREATION_LIMIT','ORGANIZATIONS_MEMBERSHIP_LIMIT','ORGANIZATIONS_INVITATION_LIMIT','ORGANIZATIONS_INVITATION_TTL_SECONDS']
