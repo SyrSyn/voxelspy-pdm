@@ -49,9 +49,11 @@ approximate surface sampling, STEP is tessellated, and saved computations are
 marked client-submitted and unverified. There is no automatic alignment or repair,
 guaranteed fit, CAD-equivalence certification, machine control or toolpath generation.
 
-Local automated workflows and same-host restore have passed qualification.
-Physical-device acceptance, independent security review, facility-scale reliability,
-public hosting and off-host/host-loss recovery remain unqualified. See the
+Local qualification covers concurrent replay, a queued job across worker restart,
+an isolated encrypted restore, and OpenID Connect through a synthetic HTTPS
+fixture. Physical-device acceptance, independent security review, facility-scale
+reliability, the intended deployment, and recovery on replacement hardware
+remain open. See the
 [operator reference](docs/usage/operations.md) for limits and observed test evidence.
 
 ## Develop and operate
@@ -72,6 +74,8 @@ application startup does not download code.
 - [First install and first review](docs/usage/getting-started.md)
 - [Private HTTPS pilot and sign-in configuration](docs/usage/private-https.md)
 - [Backup, isolated restore, quotas and toolkit updates](docs/usage/operations.md)
+- [Encrypted transfer and portable recovery](docs/usage/portable-recovery.md)
+- [Concurrent workloads, worker recovery and operating signals](docs/usage/reliability.md)
 - [Shared engine provenance](vendor/PROVENANCE.md)
 - [Contributor guidance](AGENTS.md)
 

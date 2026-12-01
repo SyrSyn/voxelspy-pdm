@@ -55,6 +55,9 @@ Source limits are 32 MiB per revision, 500,000 imported triangles, at most 1,000
 
 ## Backup and isolated restore
 
+For encrypted transfer and preserving the exact application image independently
+of the source host, see [portable recovery](portable-recovery.md).
+
 ```sh
 bun scripts/pdm-backup.ts create STACK PRIVATE_BUNDLE
 bun scripts/pdm-backup.ts verify PRIVATE_BUNDLE
