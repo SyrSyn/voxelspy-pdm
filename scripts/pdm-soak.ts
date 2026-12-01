@@ -38,7 +38,10 @@ const stateSchema = z.object({
 const healthSchema = z.object({ status: z.literal("ok") });
 const mailListSchema = z.object({
 	messages: z.array(
-		z.object({ ID: z.string(), To: z.array(z.object({ Address: z.string() })) }),
+		z.object({
+			ID: z.string(),
+			To: z.array(z.object({ Address: z.string() })),
+		}),
 	),
 });
 const mailSchema = z.object({ Text: z.string() });
@@ -49,6 +52,7 @@ type Config = PdmFixtureTarget & {
 	waves: number;
 	pauseMs: number;
 	boxes: number;
+	includeViewer: boolean;
 	latencyLimitMs: number | null;
 };
 type Sample = { status: number | "transport"; milliseconds: number };
@@ -79,6 +83,7 @@ function config(): Config {
 		waves: count("PDM_SOAK_WAVES", 12, 1, 120),
 		pauseMs: count("PDM_SOAK_PAUSE_MS", 200, 0, 1000),
 		boxes: count("PDM_SOAK_SOURCE_BOXES", 1, 1, 1024),
+		includeViewer: count("PDM_SOAK_INCLUDE_VIEWER", 0, 0, 1) === 1,
 		latencyLimitMs: count("PDM_SOAK_P95_LIMIT_MS", 0, 0, requestTimeoutMs) || null,
 	};
 }
@@ -142,9 +147,8 @@ async function signIn(
 	app: APIRequestContext,
 	inbox: APIRequestContext,
 	appOrigin: URL,
-	suffix: string,
+	email: string,
 ) {
-	const email = `pdm-soak-${suffix}@example.invalid`;
 	const sent = await send(
 		"request-magic-link",
 		app,
@@ -281,6 +285,7 @@ function verifyState(
 async function exercise(cfg: Config, run: string) {
 	let app: APIRequestContext | undefined;
 	let inbox: APIRequestContext | undefined;
+	let viewer: APIRequestContext | undefined;
 	try {
 		const fixtureApp = (app = await request.newContext({
 			baseURL: cfg.app.origin,
@@ -292,7 +297,12 @@ async function exercise(cfg: Config, run: string) {
 		const health = () =>
 			sendJson("db-health", fixtureApp, "/api/health", healthSchema);
 		await health();
-		await signIn(fixtureApp, fixtureInbox, cfg.app, run);
+		await signIn(
+			fixtureApp,
+			fixtureInbox,
+			cfg.app,
+			`pdm-soak-${run}@example.invalid`,
+		);
 
 		const { value: workspace } = await sendJson(
 			"create-workspace",
@@ -311,7 +321,10 @@ async function exercise(cfg: Config, run: string) {
 			setupSchema,
 			{
 				method: "POST",
-				data: { workspaceId: workspace.id, name: "Synthetic immutable records" },
+				data: {
+					workspaceId: workspace.id,
+					name: "Synthetic immutable records",
+				},
 			},
 			[201],
 		);
@@ -433,10 +446,15 @@ async function exercise(cfg: Config, run: string) {
 		const artifactReceipts = [initialArtifact];
 		const comments: string[] = [];
 
-		function download(kind: "revisions" | "artifacts", expected: RecordReceipt) {
+		function download(
+			kind: "revisions" | "artifacts",
+			expected: RecordReceipt,
+			client = fixtureApp,
+		) {
+			const operation = `${client === fixtureApp ? "" : "viewer-"}${kind}-download`;
 			return send(
-				`${kind}-download`,
-				fixtureApp,
+				operation,
+				client,
 				`/api/pdm/${kind}/${expected.id}/download`,
 				{},
 				[200],
@@ -445,9 +463,67 @@ async function exercise(cfg: Config, run: string) {
 					requireInvariant(
 						bytes.byteLength === expected.sizeBytes &&
 							sha(bytes) === expected.digest,
-						`${kind}-download returned unexpected bytes.`,
+						`${operation} returned unexpected bytes.`,
 					);
 				},
+			);
+		}
+
+		const viewerEmail = `pdm-soak-${run}-viewer@example.invalid`;
+		const fixtureViewer = cfg.includeViewer
+			? (viewer = await request.newContext({
+					baseURL: cfg.app.origin,
+					extraHTTPHeaders: { Origin: cfg.app.origin },
+				}))
+			: undefined;
+		const denyViewerDownload = (client: APIRequestContext, stage: string) =>
+			send(
+				stage,
+				client,
+				`/api/pdm/artifacts/${initialArtifact.id}/download`,
+				{},
+				[403],
+				async () => undefined,
+			);
+		if (fixtureViewer) {
+			await signIn(fixtureViewer, fixtureInbox, cfg.app, viewerEmail);
+			await denyViewerDownload(fixtureViewer, "viewer-before-invitation");
+			const { value: invitation } = await sendJson(
+				"viewer-invitation",
+				fixtureApp,
+				"/api/auth/organization/invite-member",
+				setupSchema,
+				{
+					method: "POST",
+					data: {
+						organizationId: workspace.id,
+						email: viewerEmail,
+						role: "member",
+					},
+				},
+			);
+			await send(
+				"viewer-acceptance",
+				fixtureViewer,
+				"/api/auth/organization/accept-invitation",
+				{ method: "POST", data: { invitationId: invitation.id } },
+				[200],
+				async () => undefined,
+			);
+			await download("artifacts", initialArtifact, fixtureViewer);
+			await send(
+				"viewer-comment-refused",
+				fixtureViewer,
+				"/api/pdm/artifact-comments",
+				{
+					method: "POST",
+					data: {
+						artifactId: initialArtifact.id,
+						text: "Synthetic write denial",
+					},
+				},
+				[403],
+				async () => undefined,
 			);
 		}
 
@@ -460,10 +536,10 @@ async function exercise(cfg: Config, run: string) {
 						"state-read selected the wrong project.",
 					);
 				},
-				() => download("revisions", revision),
+				() => download("revisions", revision, fixtureViewer),
 			];
 			if (cfg.concurrency > 2)
-				operations.push(() => download("artifacts", initialArtifact));
+				operations.push(() => download("artifacts", initialArtifact, fixtureViewer));
 			if (index % 10 === 0) {
 				// Replace one read with a fresh write while retaining the configured concurrency bound.
 				operations[0] = async () => {
@@ -521,6 +597,20 @@ async function exercise(cfg: Config, run: string) {
 			artifactReceipts,
 			comments,
 		);
+		if (fixtureViewer) {
+			await send(
+				"viewer-revocation",
+				fixtureApp,
+				"/api/auth/organization/remove-member",
+				{
+					method: "POST",
+					data: { organizationId: workspace.id, memberIdOrEmail: viewerEmail },
+				},
+				[200],
+				async () => undefined,
+			);
+			await denyViewerDownload(fixtureViewer, "viewer-after-revocation");
+		}
 		for (const receipt of artifactReceipts) await download("artifacts", receipt);
 		await health();
 		return {
@@ -530,7 +620,7 @@ async function exercise(cfg: Config, run: string) {
 			commentCount: comments.length,
 		};
 	} finally {
-		await Promise.allSettled([app?.dispose(), inbox?.dispose()]);
+		await Promise.allSettled([app?.dispose(), inbox?.dispose(), viewer?.dispose()]);
 	}
 }
 
@@ -571,9 +661,17 @@ try {
 	const exceeded =
 		selected.latencyLimitMs === null
 			? []
-			: ["state-read", "revisions-download", "artifacts-download"].filter(
-					(name) => operations[name].p95Ms > (selected?.latencyLimitMs ?? Infinity),
-				);
+			: ["state-read", "revisions-download", "artifacts-download"]
+					.concat(
+						selected.includeViewer
+							? ["viewer-revisions-download", "viewer-artifacts-download"]
+							: [],
+					)
+					.filter(
+						(name) =>
+							(operations[name]?.p95Ms ?? -Infinity) >
+							(selected?.latencyLimitMs ?? Infinity),
+					);
 	console.log(
 		JSON.stringify(
 			{
@@ -586,6 +684,7 @@ try {
 				waves: selected.waves,
 				pauseMs: selected.pauseMs,
 				boxes: selected.boxes,
+				includeViewer: selected.includeViewer,
 				triangles: selected.boxes * 12,
 				...outcome,
 				p95LimitMs: selected.latencyLimitMs,

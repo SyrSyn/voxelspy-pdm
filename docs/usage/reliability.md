@@ -67,6 +67,7 @@ PDM_SOAK_CONCURRENCY=8 PDM_SOAK_WAVES=120 PDM_SOAK_PAUSE_MS=500 \
 | `PDM_SOAK_CONCURRENCY` | 4 | 2–8 requests issued together per wave |
 | `PDM_SOAK_WAVES` | 12 | 1–120 waves |
 | `PDM_SOAK_PAUSE_MS` | 200 | 0–1,000 milliseconds between complete waves |
+| `PDM_SOAK_INCLUDE_VIEWER` | 0 | Set to 1 to add a separate Viewer session to the same bounded waves |
 | `PDM_SOAK_SOURCE_BOXES` | 1 | 1–1,024 original STL box components, 12 triangles each |
 | `PDM_SOAK_P95_LIMIT_MS` | 0 | 0–15,000. A positive limit checks state and both download p95 values. Choose a limit for the intended use and host. |
 
@@ -74,10 +75,12 @@ The program uses a request timeout and fails on an unexpected status, integrity
 difference or requested latency limit. It does not retry under load. It emits
 versioned JSON with operation counts, status counts, timings and the final
 retained counts. Timings include client-side receipt validation and downloads
-include SHA-256 verification. Treat p95 for small samples as a diagnostic. The
-workload uses a single owner, one project, bounded wave sizes and procedural
-STL geometry. Broader capacity testing needs multiple operators and representative
-assembly sizes. Input/output sizes, server and worker versions, Docker CPU and
+include SHA-256 verification. Treat p95 for small samples as a diagnostic. The workload uses one project, bounded wave sizes and procedural STL geometry.
+With `PDM_SOAK_INCLUDE_VIEWER=1`, a separate sign-in checks denial before the
+invitation, downloads during concurrent Owner reads and writes, comment denial,
+and download denial after membership removal. Its timings are separate from the
+Owner timings. Broader capacity testing needs more simultaneous operators and
+representative assembly sizes. Input/output sizes, server and worker versions, Docker CPU and
 memory limits and other traffic materially affect results. Keep run outputs
 with the tested configuration for comparison. The harness never deletes
 workspace data, so use a fresh fixture when retention or sign-in limits are
@@ -164,3 +167,11 @@ HTTP 200 responses. The observed p95 values were 96 ms for project state,
 The producer-only worker check observed the same echo job ID in `created`
 while the worker was stopped and in `completed` after restart, with an exact
 output match. This covers an unclaimed queued job on the synthetic fixture.
+
+
+A separate two-session run passed 60 waves of eight requests against a
+12,288-triangle, 1,207,785-byte STL. The Viewer verified 60 source and 61
+artifact downloads by SHA-256 during the run. The Viewer was denied before
+invitation, could not append a comment as a member, and received HTTP 403 on
+the first download after removal. Viewer p95 was 104 ms for source downloads
+and 103 ms for artifacts on the same loopback fixture.
