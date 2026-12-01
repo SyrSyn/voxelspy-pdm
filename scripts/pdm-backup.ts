@@ -69,7 +69,6 @@ async function create(stack: string, output: string) {
     capture('docker',['cp',`${install.name}-storage:/data/.`,'-'],join(temporary,'objects.tar'))
     for(const file of ['.env','.runtime.env','compose.yaml']) { await copyFile(join(stack,file),join(temporary,file)); await chmod(join(temporary,file),0o600) }
     await copyFile(join(stack,'installation.json'),join(temporary,'installation.json'))
-    await mkdir(stack,{mode:0o700})
     await mkdir(join(stack,'private/reconciliation'),{recursive:true,mode:0o700})
     capture('tar',['-cf',join(temporary,'reconciliation.tar'),'-C',join(stack,'private/reconciliation'),'.'],join(temporary,'tar-operation.log'))
     await rm(join(temporary,'tar-operation.log'))
