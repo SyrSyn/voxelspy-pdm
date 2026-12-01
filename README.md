@@ -116,3 +116,9 @@ application startup does not download code.
 The application was generated from the
 [TanStack starter](https://github.com/formless63/demo-starter-tanstack), with
 PostgreSQL/Drizzle, Better Auth, jobs, private storage and audit capabilities.
+
+## License
+
+VoxelSpy PDM is available under the [MIT License](LICENSE). Vendored toolkit
+packages retain their own notices. See [toolkit provenance](vendor/PROVENANCE.md)
+for the terms and source materials that accompany the embedded STEP runtime.
