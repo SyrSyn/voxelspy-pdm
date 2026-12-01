@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { openSync, closeSync, existsSync } from 'node:fs'
+import { openSync, closeSync, existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { basename, dirname, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -12,19 +12,19 @@ process.umask(0o077)
 
 interface Manifest { schemaVersion: 1; kind: 'voxelspy-pdm-backup'; installationId: string; createdAt: string; appImageId: string; retainedImage: string; files: Record<string,string>; counts: Record<string,number> }
 const payloadFiles = ['database.dump','objects.tar','.env','.runtime.env','compose.yaml','installation.json','reconciliation.tar']
-function run(command: string, args: string[], input?: Buffer): string {
-  const result = spawnSync(command, args, { encoding: 'utf8', input, maxBuffer: 8 * 1024 * 1024 })
+function run(command: string, args: string[], input?: Buffer, env?: NodeJS.ProcessEnv): string {
+  const result = spawnSync(command, args, { encoding: 'utf8', input, env, maxBuffer: 8 * 1024 * 1024 })
   if (result.status !== 0) throw new Error(`${basename(command)} operation failed; inspect the private operator evidence.`)
   return result.stdout.trim()
 }
-function capture(command: string, args: string[], file: string, onCreated?: () => void) {
+function capture(command: string, args: string[], file: string, onCreated?: () => void, env?: NodeJS.ProcessEnv) {
   const descriptor = openSync(file, 'wx', 0o600)
   onCreated?.()
-  try { const result = spawnSync(command, args, { stdio: ['ignore',descriptor,'pipe'] }); if (result.status !== 0) throw new Error(`${basename(command)} backup operation failed.`) } finally { closeSync(descriptor) }
+  try { const result = spawnSync(command, args, { stdio: ['ignore',descriptor,'pipe'], env }); if (result.status !== 0) throw new Error(`${basename(command)} backup operation failed.`) } finally { closeSync(descriptor) }
 }
-function feed(command: string, args: string[], file: string) {
+function feed(command: string, args: string[], file: string, env?: NodeJS.ProcessEnv) {
   const descriptor = openSync(file, 'r')
-  try { const result = spawnSync(command, args, { stdio: [descriptor,'pipe','pipe'], encoding: 'utf8' }); if (result.status !== 0) throw new Error(`${basename(command)} restore operation failed.`) } finally { closeSync(descriptor) }
+  try { const result = spawnSync(command, args, { stdio: [descriptor,'pipe','pipe'], encoding: 'utf8', env }); if (result.status !== 0) throw new Error(`${basename(command)} restore operation failed.`) } finally { closeSync(descriptor) }
 }
 async function hash(file: string) { const h=createHash('sha256'); for await(const bytes of createReadStream(file)) h.update(bytes); return h.digest('hex') }
 function environment(text: string) {
@@ -33,7 +33,24 @@ function environment(text: string) {
   return values
 }
 async function saveEnvironment(path: string, values: Record<string,string>) { await writeFile(path,Object.entries(values).map(([k,v])=>`${k}=${v}`).join('\n')+'\n',{mode:0o600}); await chmod(path,0o600) }
-function compose(stack: string, args: string[], input?: Buffer) { return run('docker',['compose','-f',join(stack,'compose.yaml'),...args],input) }
+function composeInvocation(stack: string, command: string[]) {
+  const file = join(stack, '.env')
+  const env = { ...process.env }
+  const config = environment(readFileSync(file, 'utf8'))
+  // Compose gives ambient variables priority over its explicit environment file.
+  for (const key of Object.keys(env)) {
+    if (key.startsWith('COMPOSE_') || Object.hasOwn(config, key)) delete env[key]
+  }
+  return {
+    args: ['compose', '--project-directory', stack, '--project-name', basename(stack),
+      '--env-file', file, '-f', join(stack, 'compose.yaml'), ...command],
+    env,
+  }
+}
+function compose(stack: string, command: string[], input?: Buffer) {
+  const { args, env } = composeInvocation(stack, command)
+  return run('docker', args, input, env)
+}
 async function marker(stack: string) { const value=JSON.parse(await readFile(join(stack,'installation.json'),'utf8')) as { id: string; name: string }; if(!/^[0-9a-f-]{36}$/u.test(value.id) || !isLocalBackupStack(value.name) || basename(stack)!==value.name) throw new Error('The stack installation marker is invalid.'); return value }
 function safeArchive(file: string, allowed?: Set<string>) {
   const names=run('tar',['-tf',file]).split('\n')
@@ -60,7 +77,8 @@ async function create(stack: string, output: string) {
   let outputCreated=false
   try {
     compose(stack,['stop','app','worker'])
-    capture('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_dump','-U','voxelspy_pdm','-d','voxelspy_pdm','--format=custom','--no-owner','--no-acl'],join(temporary,'database.dump'))
+    const dump = composeInvocation(stack, ['exec','-T','postgres','pg_dump','-U','voxelspy_pdm','-d','voxelspy_pdm','--format=custom','--no-owner','--no-acl'])
+    capture('docker', dump.args, join(temporary,'database.dump'), undefined, dump.env)
     const tables=JSON.parse(compose(stack,['exec','-T','postgres','psql','-U','voxelspy_pdm','-d','voxelspy_pdm','-Atc',"SELECT coalesce(json_agg(tablename ORDER BY tablename),'[]') FROM pg_tables WHERE schemaname='public'"])) as string[]
     if(!tables.length || tables.some(table=>!/^[a-z_][a-z0-9_]*$/u.test(table))) throw new Error('Unexpected backup table names.')
     const countQuery="SELECT json_object_agg(name,total) FROM ("+tables.map(table=>`SELECT '${table}' AS name,count(*) AS total FROM public."${table}"`).join(' UNION ALL ')+") counts"
@@ -166,8 +184,10 @@ async function restore(bundle: string, stack: string, ports: number[]) {
     compose(stack,['config','-q']); compose(stack,['up','-d','postgres']); compose(stack,['create','storage'])
     feed('docker',['cp','-',`${name}-storage:/data`],join(temporary,'objects.tar'))
     // The initialization-only server accepts Unix sockets before database creation, but disables TCP.
-    for(let attempt=0;attempt<60;attempt++) { const result=spawnSync('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_isready','-h','127.0.0.1','-p','5432','-U','voxelspy_pdm','-d','voxelspy_pdm']); if(result.status===0) break; await new Promise(resolveWait=>setTimeout(resolveWait,500)); if(attempt===59) throw new Error('Restore database did not become ready.') }
-    feed('docker',['compose','-f',join(stack,'compose.yaml'),'exec','-T','postgres','pg_restore','-U','voxelspy_pdm','-d','voxelspy_pdm','--no-owner','--no-acl','--exit-on-error'],join(temporary,'database.dump'))
+    const readiness = composeInvocation(stack, ['exec','-T','postgres','pg_isready','-h','127.0.0.1','-p','5432','-U','voxelspy_pdm','-d','voxelspy_pdm'])
+    for(let attempt=0;attempt<60;attempt++) { const result=spawnSync('docker', readiness.args, { env: readiness.env }); if(result.status===0) break; await new Promise(resolveWait=>setTimeout(resolveWait,500)); if(attempt===59) throw new Error('Restore database did not become ready.') }
+    const restoreDump = composeInvocation(stack, ['exec','-T','postgres','pg_restore','-U','voxelspy_pdm','-d','voxelspy_pdm','--no-owner','--no-acl','--exit-on-error'])
+    feed('docker', restoreDump.args, join(temporary,'database.dump'), restoreDump.env)
     const appPassword=decodeURIComponent(new URL(runtime.DATABASE_URL ?? '').password)
     if(!/^[a-f0-9]{48}$/u.test(appPassword)) throw new Error('The restore runtime password format is unsupported.')
     const immutable=JSON.parse(compose(stack,['exec','-T','postgres','psql','-U','voxelspy_pdm','-d','voxelspy_pdm','-Atc',"SELECT coalesce(json_agg(tablename ORDER BY tablename),'[]') FROM pg_tables WHERE schemaname='public' AND tablename IN ('pdm_revision','pdm_review','pdm_comment','audit_event','pdm_artifact','pdm_artifact_comment')"])) as string[]
@@ -175,7 +195,7 @@ async function restore(bundle: string, stack: string, ports: number[]) {
     const grants=`CREATE ROLE voxelspy_pdm_app LOGIN PASSWORD '${appPassword}'; GRANT CONNECT ON DATABASE voxelspy_pdm TO voxelspy_pdm_app; REVOKE CREATE ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public,pgboss TO voxelspy_pdm_app; GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public,pgboss TO voxelspy_pdm_app; REVOKE UPDATE,DELETE ON ${immutable.join(',')} FROM voxelspy_pdm_app;`
     compose(stack,['exec','-T','postgres','psql','-v','ON_ERROR_STOP=1','-U','voxelspy_pdm','-d','voxelspy_pdm'],Buffer.from(grants))
     run('tar',['-xf',join(temporary,'reconciliation.tar'),'-C',join(stack,'private/reconciliation')])
-    compose(stack,['up','-d','storage','mailpit','app'])
+    compose(stack,['up','-d','--no-build','storage','mailpit','app'])
     await writeFile(join(stack,'private/restore-manifest.json'),JSON.stringify({schemaVersion:1,sourceManifest:manifest,bundleSha256:await hash(bundle),targetInstallationId:id,workerStarted:false},null,2)+'\n',{mode:0o600})
     console.log(JSON.stringify({status:'restored-awaiting-verification',installationId:id,sourceCounts:manifest.counts,workerStarted:false}))
   } finally { await rm(temporary,{recursive:true,force:true}) }

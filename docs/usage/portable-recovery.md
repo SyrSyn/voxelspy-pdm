@@ -82,7 +82,11 @@ bun scripts/pdm-backup.ts restore-portable PRIVATE_DIRECTORY/pdm-portable.gpg \
 
 The tool checks the known ciphertext digest before decryption, verifies
 the nested backup and image archive, refuses existing target resources
-and checks for a conflicting local image tag. It loads the image only
+and checks for a conflicting local image tag. It rejects occupied loopback ports
+before opening the bundle. Choose an existing parent directory and a target
+basename unique on the Docker host. The operator takes Compose settings from
+the selected stack files so shell settings cannot replace its image or ports.
+It loads the image only
 when the exact ID is missing and assigns the manifest's retained image tag
 only when needed. The ordinary restore workflow creates an isolated stack,
 rewrites endpoints to its own services, and records source and target
@@ -101,7 +105,9 @@ A synthetic loopback rehearsal restored 15 public tables and 11 job and
 migration tables with all row values preserved. Two revisions and one
 artifact matched authenticated download digests, and all three refused
 anonymous requests. A separate image-store check removed the synthetic
-application image before loading it again. Wrong credentials, digest and
-target checks were also exercised. This work establishes a local portable
+application image before loading it again. Wrong credentials, digest and target checks were also exercised. A second
+rehearsal on the updated build verified all 26 tables again, authenticated
+a source and artifact download, and preserved the exact requested ports and
+image despite conflicting settings in the invoking shell. This work establishes a local portable
 recovery path. A rehearsal with the owner's real destination, separate
 hardware and a separately recovered key remains open.
