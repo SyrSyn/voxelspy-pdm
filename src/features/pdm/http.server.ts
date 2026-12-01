@@ -672,9 +672,9 @@ export async function handlePdm(request: Request): Promise<Response> {
 				return json({ message: `Model refused: ${imported.message}` }, 422);
 			let writtenKey: string | undefined;
 			try {
-				const row = await db.transaction(async (tx) => {
+				const result = await db.transaction(async (tx) => {
 					const { p, previous } = await check(tx);
-					if (previous) return previous;
+					if (previous) return { row: previous, created: false };
 					const [usage] = await tx
 						.select({
 							bytes: sql<number>`coalesce(sum(${revisions.sizeBytes}),0)::bigint`,
@@ -723,9 +723,9 @@ export async function handlePdm(request: Request): Promise<Response> {
 						"pdm.revision.create",
 						created.id,
 					);
-					return created;
+					return { row: created, created: true };
 				});
-				return json(view(row), 201);
+				return json(view(result.row), result.created ? 201 : 200);
 			} catch (error) {
 				if (writtenKey) await reconcileFailedUpload(projectId, writtenKey);
 				throw error;

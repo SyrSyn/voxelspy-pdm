@@ -187,9 +187,9 @@ export async function handleArtifactRoute(
 		}
 		let writtenKey: string | undefined;
 		try {
-			const row = await db.transaction(async (tx) => {
+			const result = await db.transaction(async (tx) => {
 				const checked = await check(tx, bytes.byteLength); // Lock held through storage+commit.
-				if (checked.previous) return checked.previous;
+				if (checked.previous) return { row: checked.previous, created: false };
 				writtenKey = getStorage().createKey("artifacts");
 				await getStorage().putObject(writtenKey, bytes, {
 					contentType: artifactMime(input),
@@ -226,9 +226,9 @@ export async function handleArtifactRoute(
 					"pdm.artifact.create",
 					created.id,
 				);
-				return created;
+				return { row: created, created: true };
 			});
-			return ctx.json(publicArtifact(row), 201);
+			return ctx.json(publicArtifact(result.row), result.created ? 201 : 200);
 		} catch (error) {
 			if (writtenKey) await ctx.reconcileFailedUpload(projectId, writtenKey);
 			throw error;

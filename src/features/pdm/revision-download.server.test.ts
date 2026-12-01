@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { boxStl } from "../../../e2e/fixtures/models";
 
 const state = vi.hoisted(() => ({
 	rows: [] as unknown[][],
@@ -157,5 +158,50 @@ describe("revision download final authority fence", () => {
 		state.get.mockClear();
 		expect((await handlePdm(request())).status).toBe(403);
 		expect(state.get).not.toHaveBeenCalled();
+	});
+});
+
+describe("revision upload replay status", () => {
+	it("returns replay status when another revision write commits during import", async () => {
+		const model = boxStl([0, 0, 0], [10, 10, 10]);
+		const digest = createHash("sha256").update(model).digest("hex");
+		const previous = {
+			...revision,
+			digest,
+			parentId: null,
+			sizeBytes: Buffer.byteLength(model),
+			provenance: {
+				sourceResolution: { unit: "declared", axis: "declared" },
+				sourceUnit: "millimetre",
+				sourceAxis: "right-handed-z-up",
+			},
+		};
+		state.rows.push(
+			[project],
+			[],
+			[{ count: 0, bytes: 0 }],
+			[project],
+			[previous],
+		);
+		const response = await handlePdm(
+			new Request(`http://localhost/api/pdm/revisions?projectId=${id}`, {
+				method: "POST",
+				headers: {
+					origin: "http://localhost",
+					"x-request-key": id,
+					"x-expected-digest": digest,
+					"x-model-name": previous.sourceName,
+				},
+				body: model,
+			}),
+		);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			id,
+			digest,
+			sizeBytes: previous.sizeBytes,
+		});
+		expect(state.authorizations).toBe(2);
+		expect(state.rows).toHaveLength(0);
 	});
 });

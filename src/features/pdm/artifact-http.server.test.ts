@@ -176,6 +176,26 @@ describe("artifact transaction, authority and storage fences", () => {
 		});
 		expect(changed.body).not.toHaveBeenCalled();
 	});
+	it("returns replay status when another artifact write commits after validation", async () => {
+		const previous = {
+			id: id2,
+			digest,
+			name: "report.html",
+			kind: "report-html",
+			tool: "compare",
+			revisionIds: [id, id2],
+			metadata: {},
+			sizeBytes: body.byteLength,
+		};
+		mocks.queue.push(...checkRows(), ...checkRows(), sources, [previous]);
+		const ctx = context();
+		const response = await post(request(), ctx);
+		expect(response?.status).toBe(200);
+		expect(await response?.json()).toMatchObject({ id: id2, digest });
+		expect(ctx.project).toHaveBeenCalledTimes(3);
+		expect(mocks.put).not.toHaveBeenCalled();
+		expect(ctx.audit).not.toHaveBeenCalled();
+	});
 	it("rejects changed body and reauthorization failure without objects; reconciles uncertain writes", async () => {
 		mocks.queue.push(...checkRows());
 		const bad = context({ body: vi.fn(async () => new Uint8Array([1])) });
