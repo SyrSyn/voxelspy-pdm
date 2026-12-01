@@ -1,7 +1,9 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test"
 import { createHash, randomUUID } from "node:crypto"
 if (process.env.PDM_TEST_ALLOW_MUTATIONS !== "isolated-local-fixtures") throw new Error("Browser mutations require the explicitly marked isolated fixture environment.")
-const mailpit = process.env.PDM_TEST_MAILPIT_URL ?? 'http://127.0.0.1:3061'
+const mailpit = process.env.PDM_TEST_MAILPIT_URL
+const appOrigin = process.env.PDM_TEST_URL
+if (!mailpit || !appOrigin) throw new Error('Explicit fixture URLs are required.')
 export const fixture = `solid tetra
 facet normal 0 0 -1
 outer loop
@@ -57,7 +59,10 @@ export async function login(page: Page, email: string) {
     }
     return Boolean(link)
   }).toBe(true)
-  await page.goto(link)
+  const destination = new URL(link)
+  if (destination.origin !== appOrigin || destination.pathname !== '/api/auth/magic-link/verify')
+    throw new Error('The captured sign-in link does not belong to the approved fixture.')
+  await page.goto(destination.href)
   await expect(page.getByRole('button', { name: 'Sign out', exact: true })).toBeVisible()
   await expect(page.getByRole('status')).toContainText('Workspace is up to date')
 }

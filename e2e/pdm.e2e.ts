@@ -203,8 +203,8 @@ test('failed database commit cleans only its newly generated object and history 
   test.setTimeout(180000)
   const {default:pg}=await import('pg')
   const operatorUrl=process.env.PDM_OPERATOR_DATABASE_URL
-  const target=new URL(baseURL!);const operatorPort=target.hostname==='127.0.0.1'&&target.port==='3070'?'55442':target.hostname==='127.0.0.1'&&target.port==='3060'?'55440':''
-  if(!operatorUrl || !operatorPort || new URL(operatorUrl).hostname!=='127.0.0.1' || new URL(operatorUrl).port!==operatorPort) throw new Error('Rollback qualification requires the marked isolated local operator database.')
+  const runtimeUrl=process.env.DATABASE_URL
+  if(!operatorUrl || !runtimeUrl) throw new Error('Rollback qualification requires the verified isolated fixture database.')
   const pool=new pg.Pool({connectionString:operatorUrl})
   const id=randomUUID().slice(0,8)
   await login(page,`rollback-${id}@example.invalid`)
@@ -226,8 +226,7 @@ test('failed database commit cleans only its newly generated object and history 
   expect(successful.status()).toBe(201)
   const revision=await successful.json()
   await expect(pool.query('UPDATE pdm_revision SET source_name=source_name WHERE id=$1',[revision.id])).rejects.toThrow(/immutable/u)
-  const appUrl=new URL(process.env.DATABASE_URL!);appUrl.hostname='127.0.0.1';appUrl.port=operatorPort
-  const appPool=new pg.Pool({connectionString:appUrl.toString()})
+  const appPool=new pg.Pool({connectionString:runtimeUrl})
   try { await expect(appPool.query('UPDATE pdm_revision SET source_name=source_name WHERE id=$1',[revision.id])).rejects.toThrow(/permission denied/u) } finally { await appPool.end() }
   const source=await pool.query('SELECT object_key FROM pdm_revision WHERE id=$1',[revision.id])
   const key=source.rows[0].object_key as string

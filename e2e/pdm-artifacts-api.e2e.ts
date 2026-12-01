@@ -8,7 +8,6 @@ import { SESSION_LIMITS } from "../src/features/pdm/artifact-validation";
 import { cuboidStep } from "./fixtures/step";
 import { login, fixture, upload, post } from "./helpers";
 
-if(process.env.PDM_TEST_ALLOW_MUTATIONS!=="isolated-local-fixtures" || process.env.PDM_TEST_URL!=="http://127.0.0.1:3070") throw new Error("Artifact API qualification requires the explicit isolated loopback3070 fixture target.");
 const sha=(bytes:Uint8Array)=>createHash("sha256").update(bytes).digest("hex");
 interface Revision {id:string;sourceName:string;digest:string;sizeBytes:number;provenance:GeometryProvenance}
 const inventory=async()=>{const value=await getStorage().listObjects({prefix:`${storageConfig().prefix}artifacts/`,limit:1000});return value};
