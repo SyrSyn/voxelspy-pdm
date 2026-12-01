@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { openSync, closeSync, existsSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { basename, dirname, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { isLocalBackupStack, validateBackupEndpoints } from '../src/features/pdm/backup-topology'
@@ -105,6 +106,17 @@ function validateRestoreTarget(stack: string, ports: number[]) {
   if(ports.length!==5 || new Set(ports).size!==5 || ports.some(port=>!Number.isSafeInteger(port)||port<1024||port>65535)) throw new Error('Specify five distinct review, database, storage, inbox and SMTP ports.')
   return name
 }
+async function guardRestorePorts(ports: number[]) {
+  for (const port of ports) {
+    await new Promise<void>((accept, reject) => {
+      const server = createServer()
+      server.once('error', () => reject(new Error(`Restore port ${port} is unavailable on IPv4 loopback.`)))
+      server.listen({ host: '127.0.0.1', port, exclusive: true }, () => {
+        server.close(error => error ? reject(error) : accept())
+      })
+    })
+  }
+}
 function guardRestoreResources(name: string) {
   run('docker',['info','--format','{{.ServerVersion}}'])
   const resources = [
@@ -120,6 +132,7 @@ function guardRestoreResources(name: string) {
 }
 async function restore(bundle: string, stack: string, ports: number[]) {
   const name=validateRestoreTarget(stack,ports)
+  await guardRestorePorts(ports)
   const temporary=await mkdtemp(join(dirname(bundle),'.pdm-restore-')); await chmod(temporary,0o700)
   try {
     const manifest=await verify(bundle,temporary)
@@ -181,6 +194,7 @@ try {
     const [digest,target,...portArgs]=remaining
     const stack=resolve(target!), ports=portArgs.map(Number)
     const name=validateRestoreTarget(stack,ports)
+    await guardRestorePorts(ports)
     await withPortableBackup(resolve(first),resolve(second),digest!,verify,async(bundle,backup)=>{
       guardRestoreResources(name)
       await preparePortableImage(bundle,backup)
