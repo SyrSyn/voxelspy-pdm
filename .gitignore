@@ -28,3 +28,6 @@ test-results/
 playwright-report/
 *.tar
 *.dump
+.state/
+.claude/worktrees/
+*.bak-*
